@@ -1,0 +1,88 @@
+
+name: Build Jamiati APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get project
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Prepare website
+        run: |
+          mkdir -p www
+          cp index.html app.js config.js style.css www/
+
+      - name: Create Android project
+        run: npx cap add android
+
+      - name: Prepare university icon
+        run: |
+          pip install pillow
+          python3 - <<'PY'
+          from PIL import Image
+          import os
+
+          img = Image.open(
+              "white-nile-university-app-icon-512.png"
+          ).convert("RGBA")
+
+          densities = {
+              "mdpi": 48,
+              "hdpi": 72,
+              "xhdpi": 96,
+              "xxhdpi": 144,
+              "xxxhdpi": 192
+          }
+
+          res = "android/app/src/main/res"
+          os.makedirs(res + "/drawable", exist_ok=True)
+
+          for density, size in densities.items():
+              folder = f"{res}/mipmap-{density}"
+              os.makedirs(folder, exist_ok=True)
+              icon = img.resize(
+                  (size, size), Image.Resampling.LANCZOS
+              )
+              icon.save(folder + "/ic_launcher.png")
+              icon.save(folder + "/ic_launcher_round.png")
+
+          import glob
+          for f in glob.glob(res + "/mipmap-anydpi-v26/ic_launcher*.xml"):
+              os.remove(f)
+          PY
+
+      - name: Sync Android
+        run: npx cap sync android
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jamiati-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
