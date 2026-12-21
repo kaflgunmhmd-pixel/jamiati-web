@@ -40,13 +40,17 @@ Object.entries(STYLES).forEach(([key,[label,opts]])=>{
 function login(){
  who.textContent="جامعة النيل الأبيض";
  app.innerHTML=`<div class="box"><h2>تسجيل الدخول</h2>${db?
- `<input id="u" placeholder="الإيميل أو الرقم الجامعي"><input id="pw" type="password" placeholder="كلمة المرور">`:
+ `<input id="u" placeholder="الرقم الجامعي"><input id="pw" type="password" placeholder="كلمة المرور">`:
  `<p>وضع تجريبي: اختر دورك</p><select id="r">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select>`}
- <button class="btn" id="go">دخول</button><button class="btn" id="reg">طالب جديد؟ سجّل بالإيميل</button></div>`;
+ <button class="btn" id="go">دخول</button><button class="btn" id="fg">نسيت كلمة المرور؟</button><button class="btn" id="reg">طالب جديد؟ أنشئ حسابك</button></div>`;
  reg.onclick=register;
+ fg.onclick=forgot;
  go.onclick=async()=>{
   if(!db){const role=r.value;me={role,username:role==="student"?"6784":role};return home()}
-  const {data,error}=await db.auth.signInWithPassword({email:u.value.includes("@")?u.value.trim():u.value.trim()+"@jamiati.app",password:pw.value});
+  let email=u.value.trim().toLowerCase();
+  if(!email.includes("@")) email=(await db.rpc("u_login_email",{uname:email,pw:pw.value})).data;
+  if(!email) return alert("الرقم أو كلمة المرور غير صحيحة. بعد عدة محاولات انتظر 15 دقيقة");
+  const {data,error}=await db.auth.signInWithPassword({email,password:pw.value});
   if(error) return alert("الرقم أو كلمة المرور غير صحيحة، أو لا يوجد اتصال");
   const p=await db.from("u_profiles").select("username,role,full_name").eq("id",data.user.id).single();
   if(p.error) return alert("الحساب ليس له صلاحية بعد، راجع مدير النظام");
@@ -89,21 +93,41 @@ async function page(k){
 const top_=title=>{app.innerHTML=`<button class="btn" id="back">رجوع</button><h2>${title}</h2><div id="v"></div>`;back.onclick=home};
 
 function register(){
- app.innerHTML=`<div class="box"><h2>طلب تسجيل</h2><input id="n" placeholder="الاسم الرباعي"><input id="em" type="email" placeholder="البريد الإلكتروني"><input id="np" type="password" placeholder="كلمة مرور (8 أحرف على الأقل)"><button class="btn" id="send">إرسال للاعتماد</button><button class="btn" id="back">رجوع</button></div>`;
+ app.innerHTML=`<div class="box"><h2>طلب تسجيل</h2><input id="n" placeholder="الاسم الرباعي"><input id="em" placeholder="الرقم الجامعي"><input id="ml" type="email" placeholder="بريدك الإلكتروني"><input id="np" type="password" placeholder="كلمة مرور (8 أحرف على الأقل)"><button class="btn" id="send">إرسال للاعتماد</button><button class="btn" id="back">رجوع</button></div>`;
  back.onclick=login;
  send.onclick=async()=>{
-  const full_name=n.value.trim(), email=em.value.trim();
-  if(!full_name||!email.includes("@")||np.value.length<8) return alert("أكمل البيانات بصورة صحيحة");
-  if(db){const {error}=await db.auth.signUp({email,password:np.value,options:{data:{full_name}}});if(error)return alert("تعذر التسجيل، تأكد من الإيميل")}
-  else store.set("pending",[...store.get("pending",[]),{id:Date.now(),full_name,email}]);
-  alert("تم إرسال طلبك. أكّد بريدك إن وصلتك رسالة، ثم انتظر الاعتماد");login();
+  const full_name=n.value.trim(), no=em.value.trim().toLowerCase(), email=ml.value.trim().toLowerCase();
+  if(!full_name||!/^[a-z0-9-]{3,20}$/.test(no)||!email.includes("@")||np.value.length<8) return alert("أكمل البيانات بصورة صحيحة");
+  if(db){const {error}=await db.auth.signUp({email,password:np.value,options:{data:{full_name,uni_no:no}}});if(error)return alert("تعذر التسجيل، الرقم أو البريد مسجل من قبل");await db.auth.signOut()}
+  else if([...store.get("pending",[]),...Object.keys(store.get("students",{})).map(k=>({email:k+"@jamiati.app"}))].some(x=>x.username===no||x.email===no+"@jamiati.app")) return alert("الرقم مسجل من قبل");
+  else store.set("pending",[...store.get("pending",[]),{id:Date.now(),full_name,email,username:no}]);
+  alert("تم إرسال طلبك. انتظر اعتماد الشؤون العلمية");login();
+ };
+}
+
+function forgot(){
+ if(!db) return alert("استعادة كلمة المرور تعمل بعد ربط قاعدة البيانات");
+ app.innerHTML=`<div class="box"><h2>استعادة كلمة المرور</h2><input id="fm" type="email" placeholder="البريد المسجل"><button class="btn" id="sc">أرسل الرمز</button><input id="cd" inputmode="numeric" placeholder="الرمز من البريد"><input id="nw" type="password" placeholder="كلمة المرور الجديدة"><button class="btn" id="sv">تغيير كلمة المرور</button><button class="btn" id="back">رجوع</button></div>`;
+ back.onclick=login;
+ sc.onclick=async()=>{
+  const {error}=await db.auth.resetPasswordForEmail(fm.value.trim());
+  alert(error?"تعذر الإرسال، حاول لاحقاً":"لو البريد مسجل، حيصلك رمز");
+ };
+ sv.onclick=async()=>{
+  if(nw.value.length<8) return alert("كلمة المرور 8 أحرف على الأقل");
+  const v1=await db.auth.verifyOtp({email:fm.value.trim(),token:cd.value.trim(),type:"recovery"});
+  if(v1.error) return alert("الرمز غير صحيح أو انتهت صلاحيته");
+  const v2=await db.auth.updateUser({password:nw.value});
+  await db.auth.signOut();
+  if(v2.error) return alert("لم يتم التغيير، اطلب رمزاً جديداً");
+  alert("تم تغيير كلمة المرور");login();
  };
 }
 
 async function approve(){
  top_("اعتماد الطلاب");
- const list=db?(await db.from("u_profiles").select("id,full_name,email").eq("role","pending")).data||[]:store.get("pending",[]);
- v.innerHTML=list.map((s,i)=>`<div class="box"><b>${esc(s.full_name)}</b><p>${esc(s.email)}</p><input id="no${i}" placeholder="الرقم الجامعي"><button class="btn" data-i="${i}">اعتماد</button></div>`).join("")||"<p>لا توجد طلبات.</p>";
+ const list=db?(await db.from("u_profiles").select("id,full_name,email,username").eq("role","pending")).data||[]:store.get("pending",[]);
+ v.innerHTML=list.map((s,i)=>`<div class="box"><b>${esc(s.full_name)}</b><p>الرقم الجامعي: ${esc(s.username)}<br>${esc(s.email)}</p><input id="no${i}" type="hidden" value="${esc(s.username)}"><button class="btn" data-i="${i}">اعتماد</button></div>`).join("")||"<p>لا توجد طلبات.</p>";
  v.querySelectorAll("button").forEach(b=>b.onclick=async()=>{
   const s=list[b.dataset.i], no=document.getElementById("no"+b.dataset.i).value.trim();
   if(!/^[A-Za-z0-9-]{3,20}$/.test(no)) return alert("اكتب رقماً جامعياً صحيحاً (أرقام أو حروف إنجليزية)");
