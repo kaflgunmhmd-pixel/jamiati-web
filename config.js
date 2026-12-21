@@ -1,3 +1,2 @@
-// ===== ربط قاعدة البيانات: ضع القيمتين هنا (فارغة = وضع تجريبي) =====
-const SUPABASE_URL = "";
-const SUPABASE_ANON_KEY = "";   // مفتاح anon فقط، لا تضع service_role أبداً
+const SUPABASE_URL = "https://vnnlqphzlmxiqozuaonn.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_xmcIIOyuvzkx5AcRlEj8TQ_FFN_Jhvi";
