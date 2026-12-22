@@ -8,7 +8,7 @@ main{max-width:720px;margin:auto;padding:16px}
 .tile,.box{background:var(--card);border-radius:18px;padding:16px;border:1px solid #8883}
 .tile{text-align:center;cursor:pointer;font:inherit;color:inherit}
 .tile:active{transform:scale(.95)}
-.ic{display:block;width:44px;height:44px;margin:0 auto 6px;fill:none;stroke:var(--a);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:float 2.6s ease-in-out infinite}
+.ic{display:block;width:44px;height:44px;margin:0 auto 6px;fill:none;stroke:var(--a);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:float 2.6s ease-in-out 2}
 .ic path{stroke-dasharray:100;animation:draw 1.6s ease}
 @keyframes draw{from{stroke-dashoffset:100}}
 #bc{display:block;max-width:100%;margin:auto;background:#fff}
@@ -46,7 +46,7 @@ a{color:inherit;font-weight:600}
 .bar i{display:block;height:100%;background:var(--a)}
 .big{font-size:28px;font-weight:800;color:var(--a)}
 h3{margin:14px 0 6px}
-body.lm{--lamp:#f5c842;background:#07070a;color:#f3e9c6}
+body.dk{--lamp:var(--a);background:#07070a;color:#f3e9c6}
 body.lm header,body.lm #styles,body.lm .themes{display:none}
 body.lm main{padding-top:28px}
 .lampbox{max-width:260px;margin:0 auto 8px;touch-action:manipulation}
@@ -59,7 +59,13 @@ body.lit .lampbox .cone{opacity:.55}
 #cord.pull{transform:translateY(16px)}
 .lcard{background:#101014;border:1px solid #8885;border-radius:22px;opacity:.4;transition:opacity .5s,box-shadow .5s,border-color .5s}
 body.lit .lcard{opacity:1;border-color:var(--lamp);box-shadow:0 0 36px -8px var(--lamp)}
-body.lm .lcard h2{color:#fff}
-body.lm .lcard input,body.lm .lcard select{background:#0a0a0d;color:#f3e9c6;border-color:#8886}
-body.lm .lcard .btn{background:linear-gradient(135deg,var(--lamp),#fff8);color:#111}
+body.dk h2,body.dk h3{color:#fff}
+body.dk input,body.dk select,body.dk textarea{background:#0a0a0d;color:#f3e9c6;border-color:#8886}
+body.dk .btn{background:linear-gradient(135deg,var(--lamp),#fff8);color:#111}
 .lhint{text-align:center;font-size:13px;opacity:.7;margin-bottom:12px}
+body.dk .box,body.dk .tile{background:#101014;border-color:#8884;color:#f3e9c6}
+body.dk header{background:#0d0d11;border-bottom-color:var(--lamp);transition:border-color .4s}
+body.dk .ic{stroke:var(--lamp)}
+body.dk .bar i{background:var(--lamp)}
+body.dk .big{color:var(--lamp)}
+body.dk .themes button{border-color:#8888}
