@@ -42,3 +42,7 @@ a{color:inherit;font-weight:600}
 [data-move=jump] .ic{animation-name:jump;animation-duration:1.4s}
 @keyframes flip{50%{transform:rotateY(180deg)}}
 @keyframes jump{30%{transform:translateY(-12px)}50%{transform:none}}
+.bar{height:12px;border-radius:8px;background:#8883;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--a)}
+.big{font-size:28px;font-weight:800;color:var(--a)}
+h3{margin:14px 0 6px}
