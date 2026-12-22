@@ -46,3 +46,20 @@ a{color:inherit;font-weight:600}
 .bar i{display:block;height:100%;background:var(--a)}
 .big{font-size:28px;font-weight:800;color:var(--a)}
 h3{margin:14px 0 6px}
+body.lm{--lamp:#f5c842;background:#07070a;color:#f3e9c6}
+body.lm header,body.lm #styles,body.lm .themes{display:none}
+body.lm main{padding-top:28px}
+.lampbox{max-width:260px;margin:0 auto 8px;touch-action:manipulation}
+.lampbox svg{width:100%;height:auto;display:block;overflow:visible}
+.lampbox .cone{opacity:0;transition:opacity .5s}
+body.lit .lampbox .cone{opacity:.55}
+.lampbox .rim,.lampbox .knob{stroke:var(--lamp);transition:stroke .4s}
+.lampbox .knob{fill:var(--lamp)}
+#cord{cursor:pointer;transition:transform .2s}
+#cord.pull{transform:translateY(16px)}
+.lcard{background:#101014;border:1px solid #8885;border-radius:22px;opacity:.4;transition:opacity .5s,box-shadow .5s,border-color .5s}
+body.lit .lcard{opacity:1;border-color:var(--lamp);box-shadow:0 0 36px -8px var(--lamp)}
+body.lm .lcard h2{color:#fff}
+body.lm .lcard input,body.lm .lcard select{background:#0a0a0d;color:#f3e9c6;border-color:#8886}
+body.lm .lcard .btn{background:linear-gradient(135deg,var(--lamp),#fff8);color:#111}
+.lhint{text-align:center;font-size:13px;opacity:.7;margin-bottom:12px}
