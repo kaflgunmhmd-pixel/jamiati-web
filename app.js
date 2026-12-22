@@ -15,7 +15,7 @@ const MODS={
 };
 const svg=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="100" d="${d}"/></svg>`;
 // صفحات خاصة: [الأيقونة، الاسم، الأدوار]
-const EXTRA={card:["M3 5h18v14H3zM7 9v6M10 9v6M14 9v6M17 9v6","بطاقتي",["student"]],scan:["M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10","مسح البطاقة",["gate","admin"]],approve:["M9 11a4 4 0 100-8 4 4 0 000 8M3 21c0-8 12-8 12 0M16 11l2 2 4-4","اعتماد الطلاب",["affairs","admin"]]};
+const EXTRA={users:["M5 21c0-6 14-6 14 0M12 3a4 4 0 100 8 4 4 0 000-8","الحسابات",["admin"]],card:["M3 5h18v14H3zM7 9v6M10 9v6M14 9v6M17 9v6","بطاقتي",["student"]],scan:["M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10","مسح البطاقة",["gate","admin"]],approve:["M9 11a4 4 0 100-8 4 4 0 000 8M3 21c0-8 12-8 12 0M16 11l2 2 4-4","اعتماد الطلاب",["affairs","admin"]]};
 const THEMES=[["#14213D","#FCA311"],["#7A1F2B","#E8B84A"],["#0B5D4E","#F2C14E"],["#2B3A8C","#4FD1C5"],["#4A2574","#FF8FAB"],["#1F2933","#8BD346"],["#06526E","#FF9F1C"],["#5C3A21","#D9B382"]];
 
 const db = SUPABASE_URL ? supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
@@ -64,7 +64,7 @@ function home(){
  const boss=["admin","director"].includes(me.role);
  const mine=Object.entries(MODS).filter(([k,m])=>boss||m[3]||me.role==="student"||m[2].includes(me.role));
  app.innerHTML=`<div class="grid">${[...Object.entries(EXTRA).filter(([k,m])=>m[2].includes(me.role)),...mine].map(([k,m])=>`<button class="tile" data-k="${k}">${svg(m[0])}${m[1]}</button>`).join("")}</div><button class="btn" id="out">تسجيل الخروج</button>`;
- app.querySelectorAll(".tile").forEach(t=>t.onclick=()=>({card,scan,approve}[t.dataset.k]||(()=>page(t.dataset.k)))());
+ app.querySelectorAll(".tile").forEach(t=>t.onclick=()=>({card,scan,approve,users}[t.dataset.k]||(()=>page(t.dataset.k)))());
  out.onclick=async()=>{if(db)await db.auth.signOut();me=null;login()};
 }
 
@@ -76,6 +76,7 @@ async function load(k){
 
 async function page(k){
  const [icon,name,writers]=MODS[k], rows=await load(k);
+ if(FORMS[k]) return formPage(k,rows);
  const can=me.role==="admin"||writers.includes(me.role), st=me.role==="student";
  app.innerHTML=`<button class="btn" id="back">رجوع</button><h2>${name}</h2>
  ${can?`<div class="box"><input id="t" placeholder="العنوان"><textarea id="b" placeholder="التفاصيل أو رابط المحاضرة"></textarea>
@@ -90,6 +91,43 @@ async function page(k){
   page(k);
  };
 }
+const DAYS=["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"];
+const FORMS={
+ schedule:{f:[["day","اليوم","select",Object.fromEntries(DAYS.map(d=>[d,d]))],["time","الوقت (مثال 8:00 - 10:00)"],["course","المقرر"],["room","القاعة"]]},
+ results:{to:1,f:[["course","المقرر"],["grade","الدرجة من 100","number"],["credits","الساعات المعتمدة","number"]]},
+ finance:{to:1,f:[["kind","النوع","select",{fee:"رسوم مستحقة",pay:"دفعة مسددة"}],["amount","المبلغ","number"],["note","ملاحظة"]]}
+};
+function formPage(k,rows){
+ const [icon,name,writers]=MODS[k], F=FORMS[k], st=me.role==="student", can=me.role==="admin"||writers.includes(me.role);
+ const d=x=>x.data||{}, n=x=>Number(x)||0;
+ const inp=([id,label,type,opts])=>type==="select"?`<select id="f_${id}">${Object.entries(opts).map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join("")}</select>`:`<input id="f_${id}" ${type==="number"?'type="number" inputmode="decimal" ':""}placeholder="${esc(label)}">`;
+ let view="";
+ if(k==="schedule") view=DAYS.map(day=>{const l=rows.filter(x=>d(x).day===day);return l.length?`<h3>${day}</h3>`+l.map(x=>`<div class="box"><b>${esc(d(x).course)}</b><p>${esc(d(x).time)} · ${esc(d(x).room)}</p></div>`).join(""):""}).join("");
+ if(k==="results"){
+  const l=rows.filter(x=>d(x).grade!=null), cr=l.reduce((s,x)=>s+n(d(x).credits),0);
+  if(st&&cr) view=`<div class="box">المعدل التراكمي (نسبة مئوية موزونة)<div class="big">${(l.reduce((s,x)=>s+n(d(x).grade)*n(d(x).credits),0)/cr).toFixed(1)}%</div>${cr} ساعة معتمدة</div>`;
+  view+=l.map(x=>`<div class="box"><b>${esc(d(x).course)}</b><p>${n(d(x).grade)} / 100 · ${n(d(x).credits)} ساعات${st?"":" · الطالب "+esc(x.target)}</p></div>`).join("");
+ }
+ if(k==="finance"){
+  const fee=rows.filter(x=>d(x).kind==="fee").reduce((s,x)=>s+n(d(x).amount),0), paid=rows.filter(x=>d(x).kind==="pay").reduce((s,x)=>s+n(d(x).amount),0);
+  if(st) view=`<div class="box">المتبقي<div class="big">${(fee-paid).toLocaleString("ar")}</div><div class="bar"><i style="width:${fee?Math.min(100,paid/fee*100):0}%"></i></div>المسدد ${paid.toLocaleString("ar")} من ${fee.toLocaleString("ar")}</div>`;
+  view+=rows.map(x=>`<div class="box"><b>${d(x).kind==="fee"?"رسوم مستحقة":"دفعة مسددة"}: ${n(d(x).amount).toLocaleString("ar")}</b><p>${esc(d(x).note||"")}${st?"":" · الطالب "+esc(x.target)}</p></div>`).join("");
+ }
+ app.innerHTML=`<button class="btn" id="back">رجوع</button><h2>${name}</h2>${can?`<div class="box">${F.f.map(inp).join("")}${F.to?'<input id="to" placeholder="الرقم الجامعي للطالب">':""}<button class="btn" id="add">إضافة</button></div>`:""}${view||"<p>لا توجد بيانات بعد.</p>"}`;
+ back.onclick=home;
+ if(can) add.onclick=async()=>{
+  const data={};
+  for(const [id,label,type] of F.f){const v=document.getElementById("f_"+id).value.trim();data[id]=type==="number"?Number(v):v;if(id!=="note"&&(!v||(type==="number"&&!(data[id]>0||(id==="grade"&&v==="0")))))return alert("أكمل: "+label)}
+  if(data.grade>100) return alert("الدرجة من 100 كحد أقصى");
+  const target=F.to?to.value.trim().toLowerCase():"all";
+  if(!target) return alert("اكتب الرقم الجامعي");
+  const row={module:k,title:String(data.course||data.kind||""),body:"",target,data};
+  if(db){const {error}=await db.from("u_records").insert(row);if(error)return alert("لم يتم الحفظ: تحقق من الصلاحية")}
+  else store.set("records",[{id:Date.now(),...row},...store.get("records",[])]);
+  page(k);
+ };
+}
+
 const top_=title=>{app.innerHTML=`<button class="btn" id="back">رجوع</button><h2>${title}</h2><div id="v"></div>`;back.onclick=home};
 
 function register(){
@@ -127,13 +165,25 @@ function forgot(){
 async function approve(){
  top_("اعتماد الطلاب");
  const list=db?(await db.from("u_profiles").select("id,full_name,email,username").eq("role","pending")).data||[]:store.get("pending",[]);
- v.innerHTML=list.map((s,i)=>`<div class="box"><b>${esc(s.full_name)}</b><p>الرقم الجامعي: ${esc(s.username)}<br>${esc(s.email)}</p><input id="no${i}" type="hidden" value="${esc(s.username)}"><button class="btn" data-i="${i}">اعتماد</button></div>`).join("")||"<p>لا توجد طلبات.</p>";
+ v.innerHTML=list.map((s,i)=>`<div class="box"><b>${esc(s.full_name)}</b><p>الرقم الجامعي: ${esc(s.username)}<br>${esc(s.email)}</p><input id="no${i}" type="hidden" value="${esc(s.username)}">${me.role==="admin"?`<select id="rl${i}">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select>`:""}<button class="btn" data-i="${i}">اعتماد</button></div>`).join("")||"<p>لا توجد طلبات.</p>";
  v.querySelectorAll("button").forEach(b=>b.onclick=async()=>{
   const s=list[b.dataset.i], no=document.getElementById("no"+b.dataset.i).value.trim();
   if(!/^[A-Za-z0-9-]{3,20}$/.test(no)) return alert("اكتب رقماً جامعياً صحيحاً (أرقام أو حروف إنجليزية)");
-  if(db){const {error}=await db.rpc("u_approve",{uid:s.id,uname:no});if(error)return alert("لم يتم الاعتماد، ربما الرقم مستخدم")}
+  if(db){const {error}=await db.rpc("u_approve2",{uid:s.id,uname:no,newrole:(document.getElementById("rl"+b.dataset.i)||{}).value||"student"});if(error)return alert("لم يتم الاعتماد، ربما الرقم مستخدم")}
   else{const st=store.get("students",{});if(st[no])return alert("الرقم مستخدم");st[no]=s.full_name;store.set("students",st);store.set("pending",list.filter(x=>x.id!==s.id))}
   approve();
+ });
+}
+
+async function users(){
+ top_("الحسابات");
+ if(!db){v.innerHTML="<p>تعمل بعد ربط قاعدة البيانات</p>";return}
+ const {data}=await db.from("u_profiles").select("id,username,full_name,role").order("role");
+ v.innerHTML=(data||[]).map((p,i)=>`<div class="box"><b>${esc(p.full_name||p.username)}</b><p>${esc(p.username||"بلا رقم")}</p><select id="ur${i}">${Object.entries({...ROLES,pending:"في الانتظار"}).map(([k,t])=>`<option value="${k}"${k===p.role?" selected":""}>${t}</option>`).join("")}</select><button class="btn" data-i="${i}">حفظ</button></div>`).join("");
+ v.querySelectorAll("button").forEach(b=>b.onclick=async()=>{
+  const p=data[b.dataset.i];
+  const {error}=await db.rpc("u_set_role",{uid:p.id,newrole:document.getElementById("ur"+b.dataset.i).value});
+  alert(error?"لم يتم التغيير (لا يمكنك تعديل حسابك)":"تم الحفظ");
  });
 }
 
