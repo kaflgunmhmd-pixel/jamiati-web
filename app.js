@@ -15,7 +15,7 @@ const MODS={
 };
 const svg=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="100" d="${d}"/></svg>`;
 // صفحات خاصة: [الأيقونة، الاسم، الأدوار]
-const EXTRA={dash:["M4 20V10M10 20V4M16 20v-7M22 20H2","لوحة المدير",["director","admin"]],users:["M5 21c0-6 14-6 14 0M12 3a4 4 0 100 8 4 4 0 000-8","الحسابات",["admin"]],card:["M3 5h18v14H3zM7 9v6M10 9v6M14 9v6M17 9v6","بطاقتي",["student"]],scan:["M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10","مسح البطاقة",["gate","admin"]],approve:["M9 11a4 4 0 100-8 4 4 0 000 8M3 21c0-8 12-8 12 0M16 11l2 2 4-4","اعتماد الطلاب",["affairs","admin"]]};
+const EXTRA={roster:["M4 5h16v14H4zM4 10h16M9 10v9","قائمة الطلاب",["affairs","admin"]],dash:["M4 20V10M10 20V4M16 20v-7M22 20H2","لوحة المدير",["director","admin"]],users:["M5 21c0-6 14-6 14 0M12 3a4 4 0 100 8 4 4 0 000-8","الحسابات",["admin"]],card:["M3 5h18v14H3zM7 9v6M10 9v6M14 9v6M17 9v6","بطاقتي",["student"]],scan:["M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10","مسح البطاقة",["gate","admin"]],approve:["M9 11a4 4 0 100-8 4 4 0 000 8M3 21c0-8 12-8 12 0M16 11l2 2 4-4","اعتماد الطلاب",["affairs","admin"]]};
 const THEMES=[["#14213D","#FCA311"],["#7A1F2B","#E8B84A"],["#0B5D4E","#F2C14E"],["#2B3A8C","#4FD1C5"],["#4A2574","#FF8FAB"],["#1F2933","#8BD346"],["#06526E","#FF9F1C"],["#5C3A21","#D9B382"]];
 
 const db = SUPABASE_URL ? supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
@@ -67,7 +67,7 @@ function home(){
  const boss=["admin","director"].includes(me.role);
  const mine=Object.entries(MODS).filter(([k,m])=>boss||m[3]||me.role==="student"||m[2].includes(me.role));
  app.innerHTML=`<div class="grid">${[...Object.entries(EXTRA).filter(([k,m])=>m[2].includes(me.role)),...mine].map(([k,m])=>`<button class="tile" data-k="${k}">${svg(m[0])}${m[1]}</button>`).join("")}</div><button class="btn" id="out">تسجيل الخروج</button>`;
- app.querySelectorAll(".tile").forEach(t=>t.onclick=()=>({card,scan,approve,users,dash}[t.dataset.k]||(()=>page(t.dataset.k)))());
+ app.querySelectorAll(".tile").forEach(t=>t.onclick=()=>({card,scan,approve,users,dash,roster}[t.dataset.k]||(()=>page(t.dataset.k)))());
  out.onclick=async()=>{if(db)await db.auth.signOut();me=null;login()};
 }
 
@@ -125,6 +125,8 @@ function formPage(k,rows){
   if(st) view=`<div class="box">المتبقي<div class="big">${(fee-paid).toLocaleString("ar")}</div><div class="bar"><i style="width:${fee?Math.min(100,paid/fee*100):0}%"></i></div>المسدد ${paid.toLocaleString("ar")} من ${fee.toLocaleString("ar")}</div>`;
   view+=rows.map(x=>`<div class="box"><b>${d(x).kind==="fee"?"رسوم مستحقة":"دفعة مسددة"}: ${n(d(x).amount).toLocaleString("ar")}</b><p>${esc(d(x).note||"")}${st?"":" · الطالب "+esc(x.target)}</p></div>`).join("");
  }
+ const lbl=x=>[d(x).course||d(x).topic||d(x).kind||x.title||"",x.target==="all"?"":x.target].filter(Boolean).join(" · ");
+ const delList=`<h3>حذف سجلات</h3>`+rows.slice(0,30).map(x=>`<div class="box"><span>${esc(lbl(x))}</span><button class="btn" data-del="${esc(x.id)}">حذف</button></div>`).join("");
  const dt=x=>new Date(x.created_at||x.id).toLocaleDateString("ar");
  if(k==="news") view=[...rows].reverse().map(x=>`<div class="box"><b>${esc(d(x).topic)}</b><p>${esc(d(x).details||"")}</p><small>${dt(x)}</small></div>`).join("");
  if(k==="library") view=rows.map(x=>`<div class="box"><b>${esc(d(x).topic)}</b><p>${esc(d(x).details||"")}</p>${/^https:\/\/\S+$/.test(d(x).link)?`<a class="btn" style="display:block;text-align:center;text-decoration:none" href="${esc(d(x).link)}" target="_blank" rel="noopener">فتح / تحميل</a>`:""}</div>`).join("");
@@ -141,8 +143,14 @@ function formPage(k,rows){
   if(st) view=Object.entries(by).map(([c,v])=>`<div class="box"><b>${esc(c)}</b><div class="bar"><i style="width:${v.p/v.t*100}%"></i></div>حضور ${v.p} من ${v.t} (${Math.round(v.p/v.t*100)}%)</div>`).join("");
   else view=rows.map(x=>`<div class="box"><b>${esc(d(x).course)}</b><p>${esc(d(x).date)} · ${({p:"حاضر",a:"غائب",e:"معذور"})[d(x).status]||""} · الطالب ${esc(x.target)}</p></div>`).join("");
  }
- app.innerHTML=`<button class="btn" id="back">رجوع</button><h2>${name}</h2>${can?`<div class="box">${F.f.map(inp).join("")}${F.to?'<input id="to" placeholder="الرقم الجامعي للطالب">':""}<button class="btn" id="add">إضافة</button></div>`:""}${view||"<p>لا توجد بيانات بعد.</p>"}`;
+ app.innerHTML=`<button class="btn" id="back">رجوع</button><h2>${name}</h2>${can?`<div class="box">${F.f.map(inp).join("")}${F.to?'<input id="to" placeholder="الرقم الجامعي للطالب">':""}<button class="btn" id="add">إضافة</button></div>`:""}${view||"<p>لا توجد بيانات بعد.</p>"}${can&&rows.length?delList:""}`;
  back.onclick=home;
+ app.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
+  if(!confirm("حذف هذا السجل نهائياً؟")) return;
+  if(db){const {data,error}=await db.from("u_records").delete().eq("id",b.dataset.del).select();if(error||!data.length)return alert("لم يتم الحذف: لا تملك الصلاحية")}
+  else store.set("records",store.get("records",[]).filter(x=>String(x.id)!==b.dataset.del));
+  page(k);
+ });
  if(can) add.onclick=async()=>{
   const data={};
   for(const [id,label,type] of F.f){const v=document.getElementById("f_"+id).value.trim();data[id]=type==="number"?Number(v):v;if(!["note","details"].includes(id)&&(!v||(type==="number"&&!(data[id]>0||(id==="grade"&&v==="0")))))return alert("أكمل: "+label)}
@@ -188,7 +196,7 @@ function register(){
  send.onclick=async()=>{
   const full_name=n.value.trim(), no=em.value.trim().toLowerCase(), email=ml.value.trim().toLowerCase();
   if(!full_name||!/^[a-z0-9-]{3,20}$/.test(no)||!email.includes("@")||np.value.length<8) return alert("أكمل البيانات بصورة صحيحة");
-  if(db){const {error}=await db.auth.signUp({email,password:np.value,options:{data:{full_name,uni_no:no}}});if(error)return alert("تعذر التسجيل، الرقم أو البريد مسجل من قبل");await db.auth.signOut()}
+  if(db){const {error}=await db.auth.signUp({email,password:np.value,options:{data:{full_name,uni_no:no}}});if(error)return alert("تعذر التسجيل، تأكد أن رقمك مسجل عند الجامعة، وأنه لم يُسجَّل من قبل");await db.auth.signOut()}
   else if([...store.get("pending",[]),...Object.keys(store.get("students",{})).map(k=>({email:k+"@jamiati.app"}))].some(x=>x.username===no||x.email===no+"@jamiati.app")) return alert("الرقم مسجل من قبل");
   else store.set("pending",[...store.get("pending",[]),{id:Date.now(),full_name,email,username:no}]);
   alert("تم إرسال طلبك. انتظر اعتماد الشؤون العلمية");login();
@@ -248,6 +256,18 @@ async function dash(){
  if(!s) return v.innerHTML="<p>تعذر تحميل الإحصاءات</p>";
  const T={students:"الطلاب المعتمدون",staff:"الموظفون",pending:"طلبات بانتظار الاعتماد",gate_today:"دخول البوابة اليوم",requests:"طلبات الطلاب"};
  v.innerHTML=Object.entries(T).map(([k,t])=>`<div class="box">${t}<div class="big">${Number(s[k]||0).toLocaleString("ar")}</div></div>`).join("");
+}
+
+function roster(){
+ top_("قائمة الطلاب المسموح بهم");
+ v.innerHTML=`<div class="box"><p>سطر لكل شخص: الرقم ثم فاصلة ثم الاسم الكامل</p><textarea id="rl" rows="8" placeholder="26-11186136,محمد ولي الدين"></textarea><button class="btn" id="rs">حفظ القائمة</button></div>`;
+ rs.onclick=async()=>{
+  if(!rl.value.trim()) return;
+  if(!db){store.set("roster",rl.value);return alert("حُفظت تجريبياً")}
+  const {data,error}=await db.rpc("u_roster_add",{lines:rl.value});
+  alert(error?"لم تُحفظ القائمة، تحقق من الصيغة":"تم حفظ "+data+" سجل");
+  if(!error) rl.value="";
+ };
 }
 
 function card(){
