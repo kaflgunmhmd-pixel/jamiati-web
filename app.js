@@ -15,7 +15,7 @@ const MODS={
 };
 const svg=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="100" d="${d}"/></svg>`;
 // صفحات خاصة: [الأيقونة، الاسم، الأدوار]
-const EXTRA={users:["M5 21c0-6 14-6 14 0M12 3a4 4 0 100 8 4 4 0 000-8","الحسابات",["admin"]],card:["M3 5h18v14H3zM7 9v6M10 9v6M14 9v6M17 9v6","بطاقتي",["student"]],scan:["M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10","مسح البطاقة",["gate","admin"]],approve:["M9 11a4 4 0 100-8 4 4 0 000 8M3 21c0-8 12-8 12 0M16 11l2 2 4-4","اعتماد الطلاب",["affairs","admin"]]};
+const EXTRA={dash:["M4 20V10M10 20V4M16 20v-7M22 20H2","لوحة المدير",["director","admin"]],users:["M5 21c0-6 14-6 14 0M12 3a4 4 0 100 8 4 4 0 000-8","الحسابات",["admin"]],card:["M3 5h18v14H3zM7 9v6M10 9v6M14 9v6M17 9v6","بطاقتي",["student"]],scan:["M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10","مسح البطاقة",["gate","admin"]],approve:["M9 11a4 4 0 100-8 4 4 0 000 8M3 21c0-8 12-8 12 0M16 11l2 2 4-4","اعتماد الطلاب",["affairs","admin"]]};
 const THEMES=[["#14213D","#FCA311"],["#7A1F2B","#E8B84A"],["#0B5D4E","#F2C14E"],["#2B3A8C","#4FD1C5"],["#4A2574","#FF8FAB"],["#1F2933","#8BD346"],["#06526E","#FF9F1C"],["#5C3A21","#D9B382"]];
 
 const db = SUPABASE_URL ? supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
@@ -39,10 +39,12 @@ Object.entries(STYLES).forEach(([key,[label,opts]])=>{
 
 function login(){
  who.textContent="جامعة النيل الأبيض";
- app.innerHTML=`<div class="box"><h2>تسجيل الدخول</h2>${db?
+ document.body.classList.add("lm","lit");
+ app.innerHTML=`${LAMP}<div class="box lcard"><h2>تسجيل الدخول</h2>${db?
  `<input id="u" placeholder="الرقم الجامعي"><input id="pw" type="password" placeholder="كلمة المرور">`:
  `<p>وضع تجريبي: اختر دورك</p><select id="r">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select>`}
  <button class="btn" id="go">دخول</button><button class="btn" id="fg">نسيت كلمة المرور؟</button><button class="btn" id="reg">طالب جديد؟ أنشئ حسابك</button></div>`;
+ lampInit();
  reg.onclick=register;
  fg.onclick=forgot;
  go.onclick=async()=>{
@@ -60,11 +62,12 @@ function login(){
 }
 
 function home(){
+ document.body.classList.remove("lm","lit");
  who.textContent=ROLES[me.role]+" | "+me.username;
  const boss=["admin","director"].includes(me.role);
  const mine=Object.entries(MODS).filter(([k,m])=>boss||m[3]||me.role==="student"||m[2].includes(me.role));
  app.innerHTML=`<div class="grid">${[...Object.entries(EXTRA).filter(([k,m])=>m[2].includes(me.role)),...mine].map(([k,m])=>`<button class="tile" data-k="${k}">${svg(m[0])}${m[1]}</button>`).join("")}</div><button class="btn" id="out">تسجيل الخروج</button>`;
- app.querySelectorAll(".tile").forEach(t=>t.onclick=()=>({card,scan,approve,users}[t.dataset.k]||(()=>page(t.dataset.k)))());
+ app.querySelectorAll(".tile").forEach(t=>t.onclick=()=>({card,scan,approve,users,dash}[t.dataset.k]||(()=>page(t.dataset.k)))());
  out.onclick=async()=>{if(db)await db.auth.signOut();me=null;login()};
 }
 
@@ -95,12 +98,21 @@ const DAYS=["السبت","الأحد","الاثنين","الثلاثاء","ال�
 const FORMS={
  schedule:{f:[["day","اليوم","select",Object.fromEntries(DAYS.map(d=>[d,d]))],["time","الوقت (مثال 8:00 - 10:00)"],["course","المقرر"],["room","القاعة"]]},
  results:{to:1,f:[["course","المقرر"],["grade","الدرجة من 100","number"],["credits","الساعات المعتمدة","number"]]},
+ lectures:{f:[["course","المقرر"],["topic","عنوان المحاضرة"],["date","التاريخ","date"],["link","رابط المحاضرة (https://...)"]]},
+ tasks:{f:[["course","المقرر"],["topic","عنوان الواجب"],["due","آخر موعد للتسليم","date"],["details","التفاصيل (اختياري)"]]},
+ attendance:{to:1,f:[["course","المقرر"],["date","التاريخ","date"],["status","الحالة","select",{p:"حاضر",a:"غائب",e:"معذور"}]]},
+ gate:{to:1,f:[["kind","النوع","select",{in:"دخول",out:"خروج"}]]},
+ behaviour:{to:1,f:[["kind","النوع","select",{warn:"إنذار",viol:"مخالفة",good:"سلوك حسن"}],["details","التفاصيل"]]},
+ news:{f:[["topic","عنوان الإعلان"],["details","نص الإعلان"]]},
+ library:{f:[["topic","عنوان الكتاب أو المرجع"],["link","رابط التحميل (https://...)"],["details","وصف مختصر"]]},
+ requests:{to:1,f:[["reply","الرد على الطلب"]]},
+ requests_s:{f:[["kind","نوع الطلب","select",{cert:"طلب شهادة",defer:"تأجيل دراسة",appeal:"تظلم",other:"أخرى"}],["details","تفاصيل الطلب"]]},
  finance:{to:1,f:[["kind","النوع","select",{fee:"رسوم مستحقة",pay:"دفعة مسددة"}],["amount","المبلغ","number"],["note","ملاحظة"]]}
 };
 function formPage(k,rows){
- const [icon,name,writers]=MODS[k], F=FORMS[k], st=me.role==="student", can=me.role==="admin"||writers.includes(me.role);
+ const [icon,name,writers]=MODS[k], st=me.role==="student", F=k==="requests"&&st?FORMS.requests_s:FORMS[k], can=me.role==="admin"||writers.includes(me.role);
  const d=x=>x.data||{}, n=x=>Number(x)||0;
- const inp=([id,label,type,opts])=>type==="select"?`<select id="f_${id}">${Object.entries(opts).map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join("")}</select>`:`<input id="f_${id}" ${type==="number"?'type="number" inputmode="decimal" ':""}placeholder="${esc(label)}">`;
+ const inp=([id,label,type,opts])=>type==="select"?`<select id="f_${id}">${Object.entries(opts).map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join("")}</select>`:`<input id="f_${id}" ${type==="number"?'type="number" inputmode="decimal" ':type==="date"?'type="date" ':""}placeholder="${esc(label)}">`;
  let view="";
  if(k==="schedule") view=DAYS.map(day=>{const l=rows.filter(x=>d(x).day===day);return l.length?`<h3>${day}</h3>`+l.map(x=>`<div class="box"><b>${esc(d(x).course)}</b><p>${esc(d(x).time)} · ${esc(d(x).room)}</p></div>`).join(""):""}).join("");
  if(k==="results"){
@@ -113,24 +125,64 @@ function formPage(k,rows){
   if(st) view=`<div class="box">المتبقي<div class="big">${(fee-paid).toLocaleString("ar")}</div><div class="bar"><i style="width:${fee?Math.min(100,paid/fee*100):0}%"></i></div>المسدد ${paid.toLocaleString("ar")} من ${fee.toLocaleString("ar")}</div>`;
   view+=rows.map(x=>`<div class="box"><b>${d(x).kind==="fee"?"رسوم مستحقة":"دفعة مسددة"}: ${n(d(x).amount).toLocaleString("ar")}</b><p>${esc(d(x).note||"")}${st?"":" · الطالب "+esc(x.target)}</p></div>`).join("");
  }
+ const dt=x=>new Date(x.created_at||x.id).toLocaleDateString("ar");
+ if(k==="news") view=[...rows].reverse().map(x=>`<div class="box"><b>${esc(d(x).topic)}</b><p>${esc(d(x).details||"")}</p><small>${dt(x)}</small></div>`).join("");
+ if(k==="library") view=rows.map(x=>`<div class="box"><b>${esc(d(x).topic)}</b><p>${esc(d(x).details||"")}</p>${/^https:\/\/\S+$/.test(d(x).link)?`<a class="btn" style="display:block;text-align:center;text-decoration:none" href="${esc(d(x).link)}" target="_blank" rel="noopener">فتح / تحميل</a>`:""}</div>`).join("");
+ if(k==="requests") view=rows.map(x=>d(x).reply?`<div class="box"><b>رد الشؤون العلمية</b><p>${esc(d(x).reply)}</p><small>${dt(x)}${st?"":" · الطالب "+esc(x.target)}</small></div>`:`<div class="box"><b>${({cert:"طلب شهادة",defer:"تأجيل دراسة",appeal:"تظلم",other:"أخرى"})[d(x).kind]||"طلب"}</b><p>${esc(d(x).details||"")}</p><small>${dt(x)}${st?"":" · الطالب "+esc(x.target)}</small></div>`).join("");
+ if(k==="gate"){
+  const at=x=>new Date(d(x).at||x.created_at||Date.now()), today=rows.filter(x=>at(x).toDateString()===new Date().toDateString()).length;
+  view=(st?"":`<div class="box">دخول اليوم<div class="big">${today}</div></div>`)+[...rows].sort((a,b)=>at(b)-at(a)).slice(0,60).map(x=>`<div class="box"><b>${d(x).kind==="out"?"خروج":"دخول"}${d(x).name||x.body?" · "+esc(d(x).name||x.body):""}</b><p>${at(x).toLocaleString("ar")}${st?"":" · "+esc(x.target)}</p></div>`).join("");
+ }
+ if(k==="behaviour") view=rows.map(x=>`<div class="box"><b>${({warn:"إنذار",viol:"مخالفة",good:"سلوك حسن"})[d(x).kind]||""}</b><p>${esc(d(x).details||"")}${st?"":" · الطالب "+esc(x.target)}</p></div>`).join("");
+ if(k==="lectures") view=[...rows].sort((a,b)=>String(d(b).date).localeCompare(String(d(a).date))).map(x=>`<div class="box"><b>${esc(d(x).course)}</b><p>${esc(d(x).topic)} · ${esc(d(x).date)}</p>${/^https:\/\/\S+$/.test(d(x).link)?`<a class="btn" style="display:block;text-align:center;text-decoration:none" href="${esc(d(x).link)}" target="_blank" rel="noopener">فتح المحاضرة</a>`:""}</div>`).join("");
+ if(k==="tasks") view=[...rows].sort((a,b)=>String(d(a).due).localeCompare(String(d(b).due))).map(x=>{const left=Math.ceil((new Date(d(x).due)-new Date())/864e5);return `<div class="box"><b>${esc(d(x).course)}: ${esc(d(x).topic)}</b><p>${esc(d(x).details||"")}</p><small>التسليم ${esc(d(x).due)} · ${left<0?"انتهى الموعد":left===0?"اليوم":"باقي "+left+" يوم"}</small></div>`}).join("");
+ if(k==="attendance"){
+  const by={};rows.forEach(x=>{const c=d(x).course;by[c]=by[c]||{p:0,t:0};by[c].t++;if(d(x).status!=="a")by[c].p++});
+  if(st) view=Object.entries(by).map(([c,v])=>`<div class="box"><b>${esc(c)}</b><div class="bar"><i style="width:${v.p/v.t*100}%"></i></div>حضور ${v.p} من ${v.t} (${Math.round(v.p/v.t*100)}%)</div>`).join("");
+  else view=rows.map(x=>`<div class="box"><b>${esc(d(x).course)}</b><p>${esc(d(x).date)} · ${({p:"حاضر",a:"غائب",e:"معذور"})[d(x).status]||""} · الطالب ${esc(x.target)}</p></div>`).join("");
+ }
  app.innerHTML=`<button class="btn" id="back">رجوع</button><h2>${name}</h2>${can?`<div class="box">${F.f.map(inp).join("")}${F.to?'<input id="to" placeholder="الرقم الجامعي للطالب">':""}<button class="btn" id="add">إضافة</button></div>`:""}${view||"<p>لا توجد بيانات بعد.</p>"}`;
  back.onclick=home;
  if(can) add.onclick=async()=>{
   const data={};
-  for(const [id,label,type] of F.f){const v=document.getElementById("f_"+id).value.trim();data[id]=type==="number"?Number(v):v;if(id!=="note"&&(!v||(type==="number"&&!(data[id]>0||(id==="grade"&&v==="0")))))return alert("أكمل: "+label)}
+  for(const [id,label,type] of F.f){const v=document.getElementById("f_"+id).value.trim();data[id]=type==="number"?Number(v):v;if(!["note","details"].includes(id)&&(!v||(type==="number"&&!(data[id]>0||(id==="grade"&&v==="0")))))return alert("أكمل: "+label)}
+  if(data.link&&!/^https:\/\/\S+$/.test(data.link)) return alert("الرابط لازم يبدأ بـ https://");
+  if(k==="gate") data.at=new Date().toISOString();
   if(data.grade>100) return alert("الدرجة من 100 كحد أقصى");
-  const target=F.to?to.value.trim().toLowerCase():"all";
+  const target=F.to?to.value.trim().toLowerCase():(st&&k==="requests"?me.username:"all");
   if(!target) return alert("اكتب الرقم الجامعي");
-  const row={module:k,title:String(data.course||data.kind||""),body:"",target,data};
+  const row={module:k,title:String(data.course||data.topic||data.kind||""),body:"",target,data};
   if(db){const {error}=await db.from("u_records").insert(row);if(error)return alert("لم يتم الحفظ: تحقق من الصلاحية")}
   else store.set("records",[{id:Date.now(),...row},...store.get("records",[])]);
   page(k);
  };
 }
 
+const LAMP=`<div class="lampbox"><svg viewBox="0 0 220 300" aria-label="مصباح">
+<defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--lamp)" stop-opacity=".9"/><stop offset="1" stop-color="var(--lamp)" stop-opacity="0"/></linearGradient></defs>
+<polygon class="cone" points="75,90 135,90 215,300 -5,300" fill="url(#lg)"/>
+<ellipse cx="70" cy="288" rx="46" ry="8" fill="#17171c" class="rim" stroke-width="1.5"/>
+<line x1="70" y1="284" x2="60" y2="190" stroke="#26262d" stroke-width="7" stroke-linecap="round"/>
+<line x1="60" y1="190" x2="105" y2="86" stroke="#26262d" stroke-width="7" stroke-linecap="round"/>
+<circle cx="60" cy="190" r="6" fill="#17171c" class="rim" stroke-width="2"/>
+<path d="M68 90Q105 28 142 90Z" fill="#17171c"/><ellipse cx="105" cy="90" rx="37" ry="7" fill="none" class="rim" stroke-width="2.5"/>
+<g id="cord" role="button" aria-label="اسحب الخيط"><line x1="128" y1="92" x2="128" y2="150" stroke="#8886" stroke-width="2"/><circle class="knob" cx="128" cy="157" r="7"/><circle cx="128" cy="157" r="24" fill="transparent"/></g>
+</svg></div><p class="lhint">اسحب الخيط لتغيير الإضاءة</p>`;
+function lampInit(){
+ const cols=["#f5c842","#7dd3fc","#f9a8d4","#86efac","#fdba74"];let i=0;
+ const c=document.getElementById("cord");
+ c.onclick=()=>{
+  c.classList.add("pull");setTimeout(()=>c.classList.remove("pull"),220);
+  i=(i+1)%(cols.length+1);
+  document.body.classList.toggle("lit",i!==cols.length);
+  if(i!==cols.length) document.body.style.setProperty("--lamp",cols[i]);
+ };
+}
+
 const top_=title=>{app.innerHTML=`<button class="btn" id="back">رجوع</button><h2>${title}</h2><div id="v"></div>`;back.onclick=home};
 
 function register(){
+ document.body.classList.remove("lm","lit");
  app.innerHTML=`<div class="box"><h2>طلب تسجيل</h2><input id="n" placeholder="الاسم الرباعي"><input id="em" placeholder="الرقم الجامعي"><input id="ml" type="email" placeholder="بريدك الإلكتروني"><input id="np" type="password" placeholder="كلمة مرور (8 أحرف على الأقل)"><button class="btn" id="send">إرسال للاعتماد</button><button class="btn" id="back">رجوع</button></div>`;
  back.onclick=login;
  send.onclick=async()=>{
@@ -144,6 +196,7 @@ function register(){
 }
 
 function forgot(){
+ document.body.classList.remove("lm","lit");
  if(!db) return alert("استعادة كلمة المرور تعمل بعد ربط قاعدة البيانات");
  app.innerHTML=`<div class="box"><h2>استعادة كلمة المرور</h2><input id="fm" type="email" placeholder="البريد المسجل"><button class="btn" id="sc">أرسل الرمز</button><input id="cd" inputmode="numeric" placeholder="الرمز من البريد"><input id="nw" type="password" placeholder="كلمة المرور الجديدة"><button class="btn" id="sv">تغيير كلمة المرور</button><button class="btn" id="back">رجوع</button></div>`;
  back.onclick=login;
@@ -187,6 +240,16 @@ async function users(){
  });
 }
 
+async function dash(){
+ top_("لوحة المدير");
+ let s;
+ if(db){s=(await db.rpc("u_stats")).data}
+ else{const R=store.get("records",[]),td=new Date().toDateString();s={students:Object.keys(store.get("students",{})).length,staff:0,pending:store.get("pending",[]).length,gate_today:R.filter(x=>x.module==="gate"&&new Date((x.data||{}).at).toDateString()===td).length,requests:R.filter(x=>x.module==="requests").length}}
+ if(!s) return v.innerHTML="<p>تعذر تحميل الإحصاءات</p>";
+ const T={students:"الطلاب المعتمدون",staff:"الموظفون",pending:"طلبات بانتظار الاعتماد",gate_today:"دخول البوابة اليوم",requests:"طلبات الطلاب"};
+ v.innerHTML=Object.entries(T).map(([k,t])=>`<div class="box">${t}<div class="big">${Number(s[k]||0).toLocaleString("ar")}</div></div>`).join("");
+}
+
 function card(){
  top_("بطاقتي");
  v.innerHTML=`<div class="box"><b>${esc(me.full_name||"طالب تجريبي")}</b><svg id="bc"></svg></div>`;
@@ -205,7 +268,7 @@ function scan(){
   const no=man.value.trim(); if(!no)return;
   const name=db?(await db.rpc("u_find",{uname:no})).data:store.get("students",{"6784":"طالب تجريبي"})[no];
   if(!name){res.textContent="بطاقة غير معروفة";return}
-  const row={module:"gate",title:"دخول "+new Date().toLocaleString("ar"),body:name,target:no};
+  const row={module:"gate",title:"in",body:name,target:no,data:{kind:"in",at:new Date().toISOString(),name}};
   if(db){const {error}=await db.from("u_records").insert(row);if(error){res.textContent="لم يتم تسجيل الدخول";return}}
   else store.set("records",[{id:Date.now(),...row},...store.get("records",[])]);
   res.textContent="تم تسجيل دخول: "+name;
