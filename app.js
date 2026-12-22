@@ -18,13 +18,19 @@ const svg=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path pathL
 const EXTRA={roster:["M4 5h16v14H4zM4 10h16M9 10v9","قائمة الطلاب",["affairs","admin"]],dash:["M4 20V10M10 20V4M16 20v-7M22 20H2","لوحة المدير",["director","admin"]],users:["M5 21c0-6 14-6 14 0M12 3a4 4 0 100 8 4 4 0 000-8","الحسابات",["admin"]],card:["M3 5h18v14H3zM7 9v6M10 9v6M14 9v6M17 9v6","بطاقتي",["student"]],scan:["M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10","مسح البطاقة",["gate","admin"]],approve:["M9 11a4 4 0 100-8 4 4 0 000 8M3 21c0-8 12-8 12 0M16 11l2 2 4-4","اعتماد الطلاب",["affairs","admin"]]};
 const THEMES=[["#14213D","#FCA311"],["#7A1F2B","#E8B84A"],["#0B5D4E","#F2C14E"],["#2B3A8C","#4FD1C5"],["#4A2574","#FF8FAB"],["#1F2933","#8BD346"],["#06526E","#FF9F1C"],["#5C3A21","#D9B382"]];
 
-const db = SUPABASE_URL ? supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
+const db = SUPABASE_URL&&SUPABASE_ANON_KEY ? supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
 const app=document.getElementById("app"), who=document.getElementById("who");
 let me=null;
+document.body.classList.add("dk","lit");
+{const cols=[null,"#7dd3fc","#f9a8d4","#86efac","#fdba74","#f5c842"];let i=0;
+ document.getElementById("bulb").onclick=()=>{i=(i+1)%cols.length;cols[i]?document.body.style.setProperty("--lamp",cols[i]):document.body.style.removeProperty("--lamp")}}
+const libs={};
+const lib=s=>libs[s]||(libs[s]=new Promise((ok,no)=>{const e=document.createElement("script");e.src=s;e.onload=ok;e.onerror=()=>no(new Error("lib"));document.head.append(e)}));
+const JSB="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js", H5Q="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
-function theme(i){const [p,a]=THEMES[i]||THEMES[0];document.documentElement.style.setProperty("--p",p);document.documentElement.style.setProperty("--a",a);store.set("theme",i)}
+function theme(i){const [p,a]=THEMES[i]||THEMES[0];document.documentElement.style.setProperty("--p",p);document.documentElement.style.setProperty("--a",a);document.body.style.removeProperty("--lamp");store.set("theme",i)}
 THEMES.forEach(([p,a],i)=>{const b=document.createElement("button");b.style.background=`linear-gradient(135deg,${p} 50%,${a} 50%)`;b.ariaLabel="ألوان "+(i+1);b.onclick=()=>theme(i);document.getElementById("themes").append(b)});
 theme(store.get("theme",0));
 const STYLES={look:["نموذج التصميم",{grid:"بطاقات",list:"قائمة",bold:"جريء",glass:"ناعم",outline:"إطارات",circles:"دوائر",side:"شريط جانبي"}],icon:["شكل الأيقونات",{line:"خطية",circle:"دائرية ملونة",soft:"مظللة",square:"مربعة ملونة",glow:"مضيئة"}],move:["الحركة",{float:"طفو",pulse:"نبض",swing:"تأرجح",flip:"دوران",jump:"قفز",none:"بدون"}]};
@@ -38,7 +44,7 @@ Object.entries(STYLES).forEach(([key,[label,opts]])=>{
 });
 
 function login(){
- who.textContent="جامعة النيل الأبيض";
+ who.textContent=db?"جامعة النيل الأبيض":"⚠ الوضع التجريبي: القاعدة غير مربوطة";
  document.body.classList.add("lm","lit");
  app.innerHTML=`${LAMP}<div class="box lcard"><h2>تسجيل الدخول</h2>${db?
  `<input id="u" placeholder="الرقم الجامعي"><input id="pw" type="password" placeholder="كلمة المرور">`:
@@ -62,7 +68,7 @@ function login(){
 }
 
 function home(){
- document.body.classList.remove("lm","lit");
+ document.body.classList.remove("lm");
  who.textContent=ROLES[me.role]+" | "+me.username;
  const boss=["admin","director"].includes(me.role);
  const mine=Object.entries(MODS).filter(([k,m])=>boss||m[3]||me.role==="student"||m[2].includes(me.role));
@@ -190,7 +196,7 @@ function lampInit(){
 const top_=title=>{app.innerHTML=`<button class="btn" id="back">رجوع</button><h2>${title}</h2><div id="v"></div>`;back.onclick=home};
 
 function register(){
- document.body.classList.remove("lm","lit");
+ document.body.classList.remove("lm");
  app.innerHTML=`<div class="box"><h2>طلب تسجيل</h2><input id="n" placeholder="الاسم الرباعي"><input id="em" placeholder="الرقم الجامعي"><input id="ml" type="email" placeholder="بريدك الإلكتروني"><input id="np" type="password" placeholder="كلمة مرور (8 أحرف على الأقل)"><button class="btn" id="send">إرسال للاعتماد</button><button class="btn" id="back">رجوع</button></div>`;
  back.onclick=login;
  send.onclick=async()=>{
@@ -204,7 +210,7 @@ function register(){
 }
 
 function forgot(){
- document.body.classList.remove("lm","lit");
+ document.body.classList.remove("lm");
  if(!db) return alert("استعادة كلمة المرور تعمل بعد ربط قاعدة البيانات");
  app.innerHTML=`<div class="box"><h2>استعادة كلمة المرور</h2><input id="fm" type="email" placeholder="البريد المسجل"><button class="btn" id="sc">أرسل الرمز</button><input id="cd" inputmode="numeric" placeholder="الرمز من البريد"><input id="nw" type="password" placeholder="كلمة المرور الجديدة"><button class="btn" id="sv">تغيير كلمة المرور</button><button class="btn" id="back">رجوع</button></div>`;
  back.onclick=login;
@@ -270,10 +276,10 @@ function roster(){
  };
 }
 
-function card(){
+async function card(){
  top_("بطاقتي");
  v.innerHTML=`<div class="box"><b>${esc(me.full_name||"طالب تجريبي")}</b><svg id="bc"></svg></div>`;
- JsBarcode("#bc",me.username,{format:"CODE128"});
+ try{await lib(JSB);JsBarcode("#bc",me.username,{format:"CODE128"})}catch{v.innerHTML+="<p>تعذر تحميل الباركود، تحقق من الاتصال</p>"}
 }
 
 function scan(){
@@ -281,7 +287,7 @@ function scan(){
  v.innerHTML=`<div class="box"><p>صوّر باركود البطاقة من قريب وبإضاءة جيدة</p><input type="file" id="ph" accept="image/*" capture="environment"><input id="man" placeholder="أو اكتب الرقم"><button class="btn" id="chk">تحقق وسجّل الدخول</button><div id="reader" hidden></div><h3 id="res"></h3></div>`;
  ph.onchange=async()=>{
   if(!ph.files[0])return;
-  try{man.value=await new Html5Qrcode("reader").scanFile(ph.files[0],false);chk.click()}
+  try{await lib(H5Q);man.value=await new Html5Qrcode("reader").scanFile(ph.files[0],false);chk.click()}
   catch{res.textContent="لم أقرأ الباركود، أعد التصوير"}
  };
  chk.onclick=async()=>{
