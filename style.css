@@ -1,7 +1,7 @@
 :root{--p:#14213D;--a:#FCA311;--bg:#F7F7F5;--card:#fff;--tx:#14213D;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#10141f;--card:#1b2233;--tx:#eef0f6;color-scheme:dark}}
 *{box-sizing:border-box;margin:0}
-body{font-family:Alexandria,Tahoma,sans-serif;background:var(--bg);color:var(--tx);line-height:1.7}
+body{font-family:system-ui,"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--tx);line-height:1.7}
 header{background:var(--p);color:#fff;padding:22px 18px;border-bottom:6px solid var(--a);border-radius:0 0 28px 28px}
 main{max-width:720px;margin:auto;padding:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
@@ -9,11 +9,9 @@ main{max-width:720px;margin:auto;padding:16px}
 .tile{text-align:center;cursor:pointer;font:inherit;color:inherit}
 .tile:active{transform:scale(.95)}
 .ic{display:block;width:44px;height:44px;margin:0 auto 6px;fill:none;stroke:var(--a);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:float 2.6s ease-in-out 2}
-.ic path{stroke-dasharray:100;animation:draw 1.6s ease}
-@keyframes draw{from{stroke-dashoffset:100}}
 #bc{display:block;max-width:100%;margin:auto;background:#fff}
 @keyframes float{50%{transform:translateY(-7px)}}
-@media(prefers-reduced-motion){.ic,.ic path{animation:none!important}}
+@media(prefers-reduced-motion){.ic{animation:none!important}}
 input,textarea,select,.btn{width:100%;font:inherit;padding:11px;margin-top:8px;border-radius:12px;border:1px solid #8886;background:var(--card);color:var(--tx)}
 .btn{background:var(--a);color:#14213D;border:0;font-weight:600;cursor:pointer}
 .box{margin-bottom:12px;overflow-wrap:anywhere}
@@ -28,7 +26,7 @@ a{color:inherit;font-weight:600}
 [data-icon=soft] .ic{fill:#8884;stroke:var(--tx);stroke-width:1.5}
 [data-move=pulse] .ic{animation-name:pulse}
 [data-move=swing] .ic{animation-name:swing}
-[data-move=none] .ic,[data-move=none] .ic path{animation:none}
+[data-move=none] .ic{animation:none}
 @keyframes pulse{50%{transform:scale(1.15)}}
 @keyframes swing{25%{transform:rotate(9deg)}75%{transform:rotate(-9deg)}}
 #styles{max-width:720px;margin:auto;padding:0 16px 24px}
@@ -37,7 +35,7 @@ a{color:inherit;font-weight:600}
 [data-look=circles] .tile{border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;justify-content:center}
 [data-look=side] .tile{border-radius:6px;border-inline-start:8px solid var(--a)}
 [data-icon=square] .ic{background:var(--p);stroke:#fff;border-radius:14px;padding:9px;width:54px;height:54px}
-[data-icon=glow] .ic{filter:drop-shadow(0 0 6px var(--a));stroke-width:2.2}
+[data-icon=glow] .ic{stroke-width:2.6}
 [data-move=flip] .ic{animation-name:flip}
 [data-move=jump] .ic{animation-name:jump;animation-duration:1.4s}
 @keyframes flip{50%{transform:rotateY(180deg)}}
