@@ -25,7 +25,7 @@ let me=null;
 document.body.classList.add("dk","lit");
 {const cols=[null,"#7dd3fc","#f9a8d4","#86efac","#fdba74","#f5c842"];let i=0;
  const bl=document.getElementById("bulb"); if(bl) bl.onclick=()=>{i=(i+1)%cols.length;cols[i]?document.body.style.setProperty("--lamp",cols[i]):document.body.style.removeProperty("--lamp")}}
-const EN={"واجهة الدخول":"Login screen","المصباح":"Lamp","النيل":"Nile","النجوم":"Stars","الشروق":"Sunrise","بسيطة":"Plain","وضع الألوان":"Color mode","داكن":"Dark","فاتح":"Light","متدرّج":"Gradient","جامعتي": "Jamiati", "جامعة النيل الأبيض": "White Nile University", "تسجيل الدخول": "Login", "الرقم الجامعي": "University number", "كلمة المرور": "Password", "دخول": "Sign in", "نسيت كلمة المرور؟": "Forgot password?", "طالب جديد؟ أنشئ حسابك": "New student? Create account", "رجوع": "Back", "طلب تسجيل": "Registration request", "الاسم الرباعي": "Full name", "بريدك الإلكتروني": "Your email", "كلمة مرور (8 أحرف على الأقل)": "Password (8+ characters)", "إرسال للاعتماد": "Submit for approval", "استعادة كلمة المرور": "Reset password", "البريد المسجل": "Registered email", "أرسل الرمز": "Send code", "الرمز من البريد": "Code from email", "كلمة المرور الجديدة": "New password", "تغيير كلمة المرور": "Change password", "تسجيل الخروج": "Sign out", "الضبط": "Settings", "الألوان": "Colors", "اللغة": "Language", "نموذج التصميم": "Layout", "شكل الأيقونات": "Icon style", "الحركة": "Motion", "الإعلانات": "Announcements", "المحاضرات أونلاين": "Online lectures", "الواجبات": "Assignments", "الجدول": "Schedule", "النتائج": "Results", "الحضور": "Attendance", "البوابة": "Gate", "السلوك": "Behaviour", "الرسوم": "Fees", "المكتبة": "Library", "الطلبات": "Requests", "بطاقتي": "My card", "مسح البطاقة": "Scan card", "اعتماد الطلاب": "Approve students", "الحسابات": "Accounts", "لوحة المدير": "Dashboard", "قائمة الطلاب": "Student roster", "إضافة": "Add", "حفظ": "Save", "اعتماد": "Approve", "حذف": "Delete", "حذف سجلات": "Delete records", "لا توجد بيانات بعد.": "No data yet.", "طالب": "Student", "أستاذ": "Teacher", "الشؤون العلمية": "Academic affairs", "المالية": "Finance", "المدير": "Director", "مدير النظام": "System admin", "في الانتظار": "Pending", "السبت": "Saturday", "الأحد": "Sunday", "الاثنين": "Monday", "الثلاثاء": "Tuesday", "الأربعاء": "Wednesday", "الخميس": "Thursday", "المقرر": "Course", "القاعة": "Room", "الوقت (مثال 8:00 - 10:00)": "Time (e.g. 8:00 - 10:00)", "اليوم": "Day", "الدرجة من 100": "Grade out of 100", "الساعات المعتمدة": "Credit hours", "المبلغ": "Amount", "ملاحظة": "Note", "رسوم مستحقة": "Fees due", "دفعة مسددة": "Payment made", "حاضر": "Present", "غائب": "Absent", "معذور": "Excused", "الحالة": "Status", "التاريخ": "Date", "النوع": "Type", "التفاصيل": "Details", "عنوان الإعلان": "Announcement title", "نص الإعلان": "Announcement text", "بطاقات": "Cards", "قائمة": "List", "جريء": "Bold", "ناعم": "Soft", "إطارات": "Outlined", "دوائر": "Circles", "شريط جانبي": "Side bar", "خطية": "Line", "دائرية ملونة": "Colored circle", "مظللة": "Shaded", "مربعة ملونة": "Colored square", "مضيئة": "Glow", "طفو": "Float", "نبض": "Pulse", "تأرجح": "Swing", "دوران": "Flip", "قفز": "Jump", "بدون": "None", "العربية": "Arabic", "إنذار": "Warning", "مخالفة": "Violation", "سلوك حسن": "Good conduct", "دخول اليوم": "Entries today", "الطلاب المعتمدون": "Approved students", "الموظفون": "Staff", "طلبات بانتظار الاعتماد": "Pending requests", "دخول البوابة اليوم": "Gate entries today", "طلبات الطلاب": "Student requests", "التحقق وسجّل الدخول": "Verify and sign in", "تحقق وسجّل الدخول": "Verify and log entry", "أو اكتب الرقم": "Or type the number", "الرقم الجامعي للطالب": "Student number", "اكتب الرقم": "Type the number"};
+const EN={"تم":"Done","خطأ":"Error","تنبيه":"Notice","نعم":"Yes","إلغاء":"Cancel","واجهة الدخول":"Login screen","المصباح":"Lamp","النيل":"Nile","النجوم":"Stars","الشروق":"Sunrise","بسيطة":"Plain","وضع الألوان":"Color mode","داكن":"Dark","فاتح":"Light","متدرّج":"Gradient","جامعتي": "Jamiati", "جامعة النيل الأبيض": "White Nile University", "تسجيل الدخول": "Login", "الرقم الجامعي": "University number", "كلمة المرور": "Password", "دخول": "Sign in", "نسيت كلمة المرور؟": "Forgot password?", "طالب جديد؟ أنشئ حسابك": "New student? Create account", "رجوع": "Back", "طلب تسجيل": "Registration request", "الاسم الرباعي": "Full name", "بريدك الإلكتروني": "Your email", "كلمة مرور (8 أحرف على الأقل)": "Password (8+ characters)", "إرسال للاعتماد": "Submit for approval", "استعادة كلمة المرور": "Reset password", "البريد المسجل": "Registered email", "أرسل الرمز": "Send code", "الرمز من البريد": "Code from email", "كلمة المرور الجديدة": "New password", "تغيير كلمة المرور": "Change password", "تسجيل الخروج": "Sign out", "الضبط": "Settings", "الألوان": "Colors", "اللغة": "Language", "نموذج التصميم": "Layout", "شكل الأيقونات": "Icon style", "الحركة": "Motion", "الإعلانات": "Announcements", "المحاضرات أونلاين": "Online lectures", "الواجبات": "Assignments", "الجدول": "Schedule", "النتائج": "Results", "الحضور": "Attendance", "البوابة": "Gate", "السلوك": "Behaviour", "الرسوم": "Fees", "المكتبة": "Library", "الطلبات": "Requests", "بطاقتي": "My card", "مسح البطاقة": "Scan card", "اعتماد الطلاب": "Approve students", "الحسابات": "Accounts", "لوحة المدير": "Dashboard", "قائمة الطلاب": "Student roster", "إضافة": "Add", "حفظ": "Save", "اعتماد": "Approve", "حذف": "Delete", "حذف سجلات": "Delete records", "لا توجد بيانات بعد.": "No data yet.", "طالب": "Student", "أستاذ": "Teacher", "الشؤون العلمية": "Academic affairs", "المالية": "Finance", "المدير": "Director", "مدير النظام": "System admin", "في الانتظار": "Pending", "السبت": "Saturday", "الأحد": "Sunday", "الاثنين": "Monday", "الثلاثاء": "Tuesday", "الأربعاء": "Wednesday", "الخميس": "Thursday", "المقرر": "Course", "القاعة": "Room", "الوقت (مثال 8:00 - 10:00)": "Time (e.g. 8:00 - 10:00)", "اليوم": "Day", "الدرجة من 100": "Grade out of 100", "الساعات المعتمدة": "Credit hours", "المبلغ": "Amount", "ملاحظة": "Note", "رسوم مستحقة": "Fees due", "دفعة مسددة": "Payment made", "حاضر": "Present", "غائب": "Absent", "معذور": "Excused", "الحالة": "Status", "التاريخ": "Date", "النوع": "Type", "التفاصيل": "Details", "عنوان الإعلان": "Announcement title", "نص الإعلان": "Announcement text", "بطاقات": "Cards", "قائمة": "List", "جريء": "Bold", "ناعم": "Soft", "إطارات": "Outlined", "دوائر": "Circles", "شريط جانبي": "Side bar", "خطية": "Line", "دائرية ملونة": "Colored circle", "مظللة": "Shaded", "مربعة ملونة": "Colored square", "مضيئة": "Glow", "طفو": "Float", "نبض": "Pulse", "تأرجح": "Swing", "دوران": "Flip", "قفز": "Jump", "بدون": "None", "العربية": "Arabic", "إنذار": "Warning", "مخالفة": "Violation", "سلوك حسن": "Good conduct", "دخول اليوم": "Entries today", "الطلاب المعتمدون": "Approved students", "الموظفون": "Staff", "طلبات بانتظار الاعتماد": "Pending requests", "دخول البوابة اليوم": "Gate entries today", "طلبات الطلاب": "Student requests", "التحقق وسجّل الدخول": "Verify and sign in", "تحقق وسجّل الدخول": "Verify and log entry", "أو اكتب الرقم": "Or type the number", "الرقم الجامعي للطالب": "Student number", "اكتب الرقم": "Type the number"};
 let lang=store.get("lang","ar");
 const tr=root=>{
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
@@ -39,6 +39,25 @@ if(lang==="en"){
 }
 const setLang=l=>{store.set("lang",l);location.reload()};
 {const lg=document.getElementById("lg");if(lg){lg.textContent=lang==="en"?"ع":"EN";lg.onclick=()=>setLang(lang==="en"?"ar":"en")}}
+const ICON={ok:"M5 12l5 5L20 7",err:"M6 6l12 12M18 6L6 18",info:"M12 7v.01M12 11v6"},TITLE={ok:"تم",err:"خطأ",info:"تنبيه"};
+let tt;
+const notify=(m,t)=>{
+ m=String(m);t=t||(/^(تم|حُفظت)/.test(m)?"ok":/^(لو |استعادة)/.test(m)?"info":"err");
+ const old=document.querySelector(".toast");if(old)old.remove();
+ const d=document.createElement("div");d.className="toast t-"+t;d.setAttribute("role","status");
+ d.innerHTML=`<i><svg viewBox="0 0 24 24"><path d="${ICON[t]}"/></svg></i><div><b>${TITLE[t]}</b><span class="m"></span></div>`;
+ d.querySelector(".m").textContent=m;d.onclick=()=>d.remove();
+ document.body.append(d);requestAnimationFrame(()=>d.classList.add("show"));
+ clearTimeout(tt);tt=setTimeout(()=>d.remove(),3600);
+};
+window.alert=notify;
+const ask=m=>new Promise(ok=>{
+ const d=document.createElement("div");d.className="modal";
+ d.innerHTML='<div><p></p><div class="row"><button class="btn" id="ay">نعم</button><button class="btn" id="an" style="background:#8884;color:inherit">إلغاء</button></div></div>';
+ d.querySelector("p").textContent=m;document.body.append(d);
+ d.querySelector("#ay").onclick=()=>{d.remove();ok(true)};d.querySelector("#an").onclick=()=>{d.remove();ok(false)};
+});
+const fail=m=>{notify(m,"err");const c=document.querySelector(".lcard");if(c){c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}};
 const libs={};
 const lib=s=>libs[s]||(libs[s]=new Promise((ok,no)=>{const e=document.createElement("script");e.src=s;e.onload=ok;e.onerror=()=>no(new Error("lib"));document.head.append(e)}));
 const JSB="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js", H5Q="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js";
@@ -62,16 +81,16 @@ function login(){
  reg.onclick=register;
  fg.onclick=forgot;
  go.onclick=async()=>{
-  if(!db){const role=r.value;me={role,username:role==="student"?"6784":role};return home()}
+  if(!db){const role=r.value;me={role,username:role==="student"?"6784":role};notify("تم تسجيل الدخول","ok");return home()}
   let email=u.value.trim().toLowerCase();
   if(!email.includes("@")) email=(await db.rpc("u_login_email",{uname:email,pw:pw.value})).data;
-  if(!email) return alert("الرقم أو كلمة المرور غير صحيحة. بعد عدة محاولات انتظر 15 دقيقة");
+  if(!email) return fail("كلمة المرور أو الرقم غير صحيح. بعد عدة محاولات انتظر 15 دقيقة");
   const {data,error}=await db.auth.signInWithPassword({email,password:pw.value});
-  if(error) return alert("الرقم أو كلمة المرور غير صحيحة، أو لا يوجد اتصال");
+  if(error) return fail("كلمة المرور أو الرقم غير صحيح، أو لا يوجد اتصال");
   const p=await db.from("u_profiles").select("username,role,full_name").eq("id",data.user.id).single();
   if(p.error) return alert("الحساب ليس له صلاحية بعد، راجع مدير النظام");
   if(p.data.role==="pending") return alert("طلبك في انتظار اعتماد الشؤون العلمية");
-  me=p.data;home();
+  me=p.data;home();notify("تم تسجيل الدخول","ok");
  };
 }
 
@@ -161,7 +180,7 @@ function formPage(k,rows){
  app.innerHTML=`<button class="btn" id="back">رجوع</button><h2>${name}</h2>${can?`<div class="box">${F.f.map(inp).join("")}${F.to?'<input id="to" placeholder="الرقم الجامعي للطالب">':""}<button class="btn" id="add">إضافة</button></div>`:""}${view||"<p>لا توجد بيانات بعد.</p>"}${can&&rows.length?delList:""}`;
  back.onclick=home;
  app.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
-  if(!confirm("حذف هذا السجل نهائياً؟")) return;
+  if(!await ask("حذف هذا السجل نهائياً؟")) return;
   if(db){const {data,error}=await db.from("u_records").delete().eq("id",b.dataset.del).select();if(error||!data.length)return alert("لم يتم الحذف: لا تملك الصلاحية")}
   else store.set("records",store.get("records",[]).filter(x=>String(x.id)!==b.dataset.del));
   page(k);
