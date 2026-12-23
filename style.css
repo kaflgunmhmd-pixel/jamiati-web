@@ -67,3 +67,24 @@ body.dk .ic{stroke:var(--lamp)}
 body.dk .bar i{background:var(--lamp)}
 body.dk .big{color:var(--lamp)}
 body.dk .themes button{border-color:#8888}
+.lampbox svg.art{overflow:hidden;border-radius:24px}
+.wv{animation:wave 9s linear infinite}.w2{animation-duration:6s;animation-direction:reverse}
+@keyframes wave{to{transform:translateX(220px)}}
+[data-move=none] .wv{animation:none}
+@media(prefers-reduced-motion){.wv{animation:none}}
+body.dk[data-mode=aurora]{background:radial-gradient(circle at 25% 0%,color-mix(in srgb,var(--a) 38%,#07070a),#07070a 62%) fixed}
+.lamp .halo,.lamp .glow,.lamp .pool{opacity:0;transition:opacity .5s}
+body.lit .lamp .halo{opacity:.55}body.lit .lamp .glow{opacity:1}body.lit .lamp .pool{opacity:.5}
+.lamp .head{transform-box:fill-box;transform-origin:50% 100%}
+.lamp.bump .head{animation:bump .35s ease-out}
+@keyframes bump{40%{transform:rotate(3deg)}}
+.lamp .sway{transform-box:fill-box;transform-origin:50% 0;animation:sway 3.2s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.lamp .mote{opacity:0}
+body.lit .lamp .mote{animation:mote 6s ease-in-out infinite}
+@keyframes mote{0%,100%{opacity:0;transform:translateY(0)}30%{opacity:.8}60%{opacity:.5;transform:translateY(-14px)}}
+.lamp.flick .cone,.lamp.flick .halo{animation:flick .6s steps(1) 1}
+@keyframes flick{0%{opacity:0}15%{opacity:.8}25%{opacity:.1}40%{opacity:.9}55%{opacity:.3}}
+#cord{touch-action:none}
+[data-move=none] .lamp .sway,[data-move=none] .lamp .mote{animation:none}
+@media(prefers-reduced-motion){.lamp .sway,.lamp .mote{animation:none}}
