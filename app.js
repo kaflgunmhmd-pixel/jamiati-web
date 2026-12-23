@@ -25,7 +25,7 @@ let me=null;
 document.body.classList.add("dk","lit");
 {const cols=[null,"#7dd3fc","#f9a8d4","#86efac","#fdba74","#f5c842"];let i=0;
  const bl=document.getElementById("bulb"); if(bl) bl.onclick=()=>{i=(i+1)%cols.length;cols[i]?document.body.style.setProperty("--lamp",cols[i]):document.body.style.removeProperty("--lamp")}}
-const EN={"جامعتي": "Jamiati", "جامعة النيل الأبيض": "White Nile University", "تسجيل الدخول": "Login", "الرقم الجامعي": "University number", "كلمة المرور": "Password", "دخول": "Sign in", "نسيت كلمة المرور؟": "Forgot password?", "طالب جديد؟ أنشئ حسابك": "New student? Create account", "رجوع": "Back", "طلب تسجيل": "Registration request", "الاسم الرباعي": "Full name", "بريدك الإلكتروني": "Your email", "كلمة مرور (8 أحرف على الأقل)": "Password (8+ characters)", "إرسال للاعتماد": "Submit for approval", "استعادة كلمة المرور": "Reset password", "البريد المسجل": "Registered email", "أرسل الرمز": "Send code", "الرمز من البريد": "Code from email", "كلمة المرور الجديدة": "New password", "تغيير كلمة المرور": "Change password", "تسجيل الخروج": "Sign out", "الضبط": "Settings", "الألوان": "Colors", "اللغة": "Language", "نموذج التصميم": "Layout", "شكل الأيقونات": "Icon style", "الحركة": "Motion", "الإعلانات": "Announcements", "المحاضرات أونلاين": "Online lectures", "الواجبات": "Assignments", "الجدول": "Schedule", "النتائج": "Results", "الحضور": "Attendance", "البوابة": "Gate", "السلوك": "Behaviour", "الرسوم": "Fees", "المكتبة": "Library", "الطلبات": "Requests", "بطاقتي": "My card", "مسح البطاقة": "Scan card", "اعتماد الطلاب": "Approve students", "الحسابات": "Accounts", "لوحة المدير": "Dashboard", "قائمة الطلاب": "Student roster", "إضافة": "Add", "حفظ": "Save", "اعتماد": "Approve", "حذف": "Delete", "حذف سجلات": "Delete records", "لا توجد بيانات بعد.": "No data yet.", "طالب": "Student", "أستاذ": "Teacher", "الشؤون العلمية": "Academic affairs", "المالية": "Finance", "المدير": "Director", "مدير النظام": "System admin", "في الانتظار": "Pending", "السبت": "Saturday", "الأحد": "Sunday", "الاثنين": "Monday", "الثلاثاء": "Tuesday", "الأربعاء": "Wednesday", "الخميس": "Thursday", "المقرر": "Course", "القاعة": "Room", "الوقت (مثال 8:00 - 10:00)": "Time (e.g. 8:00 - 10:00)", "اليوم": "Day", "الدرجة من 100": "Grade out of 100", "الساعات المعتمدة": "Credit hours", "المبلغ": "Amount", "ملاحظة": "Note", "رسوم مستحقة": "Fees due", "دفعة مسددة": "Payment made", "حاضر": "Present", "غائب": "Absent", "معذور": "Excused", "الحالة": "Status", "التاريخ": "Date", "النوع": "Type", "التفاصيل": "Details", "عنوان الإعلان": "Announcement title", "نص الإعلان": "Announcement text", "بطاقات": "Cards", "قائمة": "List", "جريء": "Bold", "ناعم": "Soft", "إطارات": "Outlined", "دوائر": "Circles", "شريط جانبي": "Side bar", "خطية": "Line", "دائرية ملونة": "Colored circle", "مظللة": "Shaded", "مربعة ملونة": "Colored square", "مضيئة": "Glow", "طفو": "Float", "نبض": "Pulse", "تأرجح": "Swing", "دوران": "Flip", "قفز": "Jump", "بدون": "None", "العربية": "Arabic", "إنذار": "Warning", "مخالفة": "Violation", "سلوك حسن": "Good conduct", "دخول اليوم": "Entries today", "الطلاب المعتمدون": "Approved students", "الموظفون": "Staff", "طلبات بانتظار الاعتماد": "Pending requests", "دخول البوابة اليوم": "Gate entries today", "طلبات الطلاب": "Student requests", "التحقق وسجّل الدخول": "Verify and sign in", "تحقق وسجّل الدخول": "Verify and log entry", "أو اكتب الرقم": "Or type the number", "الرقم الجامعي للطالب": "Student number", "اكتب الرقم": "Type the number"};
+const EN={"واجهة الدخول":"Login screen","المصباح":"Lamp","النيل":"Nile","النجوم":"Stars","الشروق":"Sunrise","بسيطة":"Plain","وضع الألوان":"Color mode","داكن":"Dark","فاتح":"Light","متدرّج":"Gradient","جامعتي": "Jamiati", "جامعة النيل الأبيض": "White Nile University", "تسجيل الدخول": "Login", "الرقم الجامعي": "University number", "كلمة المرور": "Password", "دخول": "Sign in", "نسيت كلمة المرور؟": "Forgot password?", "طالب جديد؟ أنشئ حسابك": "New student? Create account", "رجوع": "Back", "طلب تسجيل": "Registration request", "الاسم الرباعي": "Full name", "بريدك الإلكتروني": "Your email", "كلمة مرور (8 أحرف على الأقل)": "Password (8+ characters)", "إرسال للاعتماد": "Submit for approval", "استعادة كلمة المرور": "Reset password", "البريد المسجل": "Registered email", "أرسل الرمز": "Send code", "الرمز من البريد": "Code from email", "كلمة المرور الجديدة": "New password", "تغيير كلمة المرور": "Change password", "تسجيل الخروج": "Sign out", "الضبط": "Settings", "الألوان": "Colors", "اللغة": "Language", "نموذج التصميم": "Layout", "شكل الأيقونات": "Icon style", "الحركة": "Motion", "الإعلانات": "Announcements", "المحاضرات أونلاين": "Online lectures", "الواجبات": "Assignments", "الجدول": "Schedule", "النتائج": "Results", "الحضور": "Attendance", "البوابة": "Gate", "السلوك": "Behaviour", "الرسوم": "Fees", "المكتبة": "Library", "الطلبات": "Requests", "بطاقتي": "My card", "مسح البطاقة": "Scan card", "اعتماد الطلاب": "Approve students", "الحسابات": "Accounts", "لوحة المدير": "Dashboard", "قائمة الطلاب": "Student roster", "إضافة": "Add", "حفظ": "Save", "اعتماد": "Approve", "حذف": "Delete", "حذف سجلات": "Delete records", "لا توجد بيانات بعد.": "No data yet.", "طالب": "Student", "أستاذ": "Teacher", "الشؤون العلمية": "Academic affairs", "المالية": "Finance", "المدير": "Director", "مدير النظام": "System admin", "في الانتظار": "Pending", "السبت": "Saturday", "الأحد": "Sunday", "الاثنين": "Monday", "الثلاثاء": "Tuesday", "الأربعاء": "Wednesday", "الخميس": "Thursday", "المقرر": "Course", "القاعة": "Room", "الوقت (مثال 8:00 - 10:00)": "Time (e.g. 8:00 - 10:00)", "اليوم": "Day", "الدرجة من 100": "Grade out of 100", "الساعات المعتمدة": "Credit hours", "المبلغ": "Amount", "ملاحظة": "Note", "رسوم مستحقة": "Fees due", "دفعة مسددة": "Payment made", "حاضر": "Present", "غائب": "Absent", "معذور": "Excused", "الحالة": "Status", "التاريخ": "Date", "النوع": "Type", "التفاصيل": "Details", "عنوان الإعلان": "Announcement title", "نص الإعلان": "Announcement text", "بطاقات": "Cards", "قائمة": "List", "جريء": "Bold", "ناعم": "Soft", "إطارات": "Outlined", "دوائر": "Circles", "شريط جانبي": "Side bar", "خطية": "Line", "دائرية ملونة": "Colored circle", "مظللة": "Shaded", "مربعة ملونة": "Colored square", "مضيئة": "Glow", "طفو": "Float", "نبض": "Pulse", "تأرجح": "Swing", "دوران": "Flip", "قفز": "Jump", "بدون": "None", "العربية": "Arabic", "إنذار": "Warning", "مخالفة": "Violation", "سلوك حسن": "Good conduct", "دخول اليوم": "Entries today", "الطلاب المعتمدون": "Approved students", "الموظفون": "Staff", "طلبات بانتظار الاعتماد": "Pending requests", "دخول البوابة اليوم": "Gate entries today", "طلبات الطلاب": "Student requests", "التحقق وسجّل الدخول": "Verify and sign in", "تحقق وسجّل الدخول": "Verify and log entry", "أو اكتب الرقم": "Or type the number", "الرقم الجامعي للطالب": "Student number", "اكتب الرقم": "Type the number"};
 let lang=store.get("lang","ar");
 const tr=root=>{
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
@@ -46,14 +46,15 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 
 function theme(i){const [p,a]=THEMES[i]||THEMES[0];document.documentElement.style.setProperty("--p",p);document.documentElement.style.setProperty("--a",a);document.body.style.removeProperty("--lamp");store.set("theme",i)}
 theme(store.get("theme",0));
-const STYLES={look:["نموذج التصميم",{grid:"بطاقات",list:"قائمة",bold:"جريء",glass:"ناعم",outline:"إطارات",circles:"دوائر",side:"شريط جانبي"}],icon:["شكل الأيقونات",{line:"خطية",circle:"دائرية ملونة",soft:"مظللة",square:"مربعة ملونة",glow:"مضيئة"}],move:["الحركة",{float:"طفو",pulse:"نبض",swing:"تأرجح",flip:"دوران",jump:"قفز",none:"بدون"}]};
+const STYLES={look:["نموذج التصميم",{grid:"بطاقات",list:"قائمة",bold:"جريء",glass:"ناعم",outline:"إطارات",circles:"دوائر",side:"شريط جانبي"}],icon:["شكل الأيقونات",{line:"خطية",circle:"دائرية ملونة",soft:"مظللة",square:"مربعة ملونة",glow:"مضيئة"}],login:["واجهة الدخول",{lamp:"المصباح",nile:"النيل",stars:"النجوم",sunrise:"الشروق",plain:"بسيطة"}],mode:["وضع الألوان",{dark:"داكن",light:"فاتح",aurora:"متدرّج"}],move:["الحركة",{float:"طفو",pulse:"نبض",swing:"تأرجح",flip:"دوران",jump:"قفز",none:"بدون"}]};
 for(const k in STYLES){const o=STYLES[k][1],sv=store.get(k,"");document.body.dataset[k]=o[sv]?sv:Object.keys(o)[0]}
+if(document.body.dataset.mode==="light")document.body.classList.remove("dk");
 
 
 function login(){
  who.textContent=db?"جامعة النيل الأبيض":"⚠ الوضع التجريبي: القاعدة غير مربوطة";
- document.body.classList.add("lm","lit");
- app.innerHTML=`${LAMP}<div class="box lcard"><h2>تسجيل الدخول</h2>${db?
+ document.body.classList.add("lm","lit","dk");
+ app.innerHTML=`${LOGINART[document.body.dataset.login]||LAMP}<div class="box lcard"><h2>تسجيل الدخول</h2>${db?
  `<input id="u" placeholder="الرقم الجامعي"><input id="pw" type="password" placeholder="كلمة المرور">`:
  `<p>وضع تجريبي: اختر دورك</p><select id="r">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select>`}
  <button class="btn" id="go">دخول</button><button class="btn" id="fg">نسيت كلمة المرور؟</button><button class="btn" id="reg">طالب جديد؟ أنشئ حسابك</button></div>`;
@@ -75,7 +76,7 @@ function login(){
 }
 
 function home(){
- document.body.classList.remove("lm");
+ leaveLogin();
  who.textContent=ROLES[me.role]+" | "+me.username;
  const boss=["admin","director"].includes(me.role);
  const mine=Object.entries(MODS).filter(([k,m])=>boss||m[3]||me.role==="student"||m[2].includes(me.role));
@@ -180,31 +181,56 @@ function formPage(k,rows){
  };
 }
 
-const LAMP=`<div class="lampbox"><svg viewBox="0 0 220 300" aria-label="مصباح">
-<defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--lamp)" stop-opacity=".9"/><stop offset="1" stop-color="var(--lamp)" stop-opacity="0"/></linearGradient></defs>
-<polygon class="cone" points="75,90 135,90 215,300 -5,300" fill="url(#lg)"/>
+const motes=Array.from({length:10},(_,i)=>{const cy=120+(i*31)%150;return `<circle class="mote" cx="${(105+(((i*53)%100)-50)*(cy-90)/190).toFixed(1)}" cy="${cy}" r="${i%3?1.4:2}" fill="var(--lamp)" style="animation-delay:${-(i*.7).toFixed(1)}s"/>`}).join("");
+const LAMP=`<div class="lampbox"><svg class="lamp" viewBox="0 0 220 300" aria-label="مصباح">
+<defs>
+<linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--lamp)" stop-opacity=".85"/><stop offset=".6" stop-color="var(--lamp)" stop-opacity=".18"/><stop offset="1" stop-color="var(--lamp)" stop-opacity="0"/></linearGradient>
+<radialGradient id="hl"><stop offset="0" stop-color="var(--lamp)" stop-opacity=".9"/><stop offset="1" stop-color="var(--lamp)" stop-opacity="0"/></radialGradient>
+<radialGradient id="pool"><stop offset="0" stop-color="var(--lamp)" stop-opacity=".55"/><stop offset="1" stop-color="var(--lamp)" stop-opacity="0"/></radialGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2a33"/><stop offset="1" stop-color="#101014"/></linearGradient>
+</defs>
+<ellipse class="pool" cx="110" cy="290" rx="105" ry="13" fill="url(#pool)"/>
+<polygon class="cone" points="78,92 132,92 214,292 -4,292" fill="url(#lg)"/>
+${motes}
 <ellipse cx="70" cy="288" rx="46" ry="8" fill="#17171c" class="rim" stroke-width="1.5"/>
-<line x1="70" y1="284" x2="60" y2="190" stroke="#26262d" stroke-width="7" stroke-linecap="round"/>
-<line x1="60" y1="190" x2="105" y2="86" stroke="#26262d" stroke-width="7" stroke-linecap="round"/>
-<circle cx="60" cy="190" r="6" fill="#17171c" class="rim" stroke-width="2"/>
-<path d="M68 90Q105 28 142 90Z" fill="#17171c"/><ellipse cx="105" cy="90" rx="37" ry="7" fill="none" class="rim" stroke-width="2.5"/>
-<g id="cord" role="button" aria-label="اسحب الخيط"><line x1="128" y1="92" x2="128" y2="150" stroke="#8886" stroke-width="2"/><circle class="knob" cx="128" cy="157" r="7"/><circle cx="128" cy="157" r="24" fill="transparent"/></g>
+<line x1="70" y1="284" x2="60" y2="190" stroke="#2c2c35" stroke-width="7" stroke-linecap="round"/>
+<line x1="60" y1="190" x2="105" y2="88" stroke="#2c2c35" stroke-width="7" stroke-linecap="round"/>
+<circle cx="60" cy="190" r="7" fill="#17171c" class="rim" stroke-width="2"/>
+<g class="head"><path d="M66 92Q105 22 144 92Z" fill="url(#shade)"/><path d="M80 78Q105 40 130 78" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="3"/>
+<ellipse cx="105" cy="92" rx="39" ry="7" fill="none" class="rim" stroke-width="2.5"/>
+<circle class="halo" cx="105" cy="98" r="50" fill="url(#hl)"/><ellipse class="glow" cx="105" cy="94" rx="18" ry="5" fill="var(--lamp)"/></g>
+<g id="cord" role="button" aria-label="اسحب الخيط"><g class="sway"><line x1="128" y1="94" x2="128" y2="150" stroke="#8886" stroke-width="2"/><circle class="knob" cx="128" cy="158" r="7"/></g><circle cx="128" cy="160" r="26" fill="transparent"/></g>
 </svg></div><p class="lhint">اسحب الخيط لتغيير الإضاءة</p>`;
+const stars=Array.from({length:26},(_,i)=>`<circle cx="${(i*73)%216+2}" cy="${(i*47)%170+4}" r="${i%4?1:1.7}" fill="#fff" opacity="${.5+(i%3)*.2}"/>`).join("");
+const ART=b=>`<div class="lampbox"><svg class="art" viewBox="0 0 220 220">${b}</svg></div>`;
+const LOGINART={
+ nile:ART('<defs><linearGradient id="ng" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2a4a"/><stop offset="1" stop-color="#1e6f9f"/></linearGradient></defs><rect width="220" height="220" fill="url(#ng)"/><circle cx="150" cy="72" r="24" fill="var(--lamp)"/><g class="wv"><path d="M-220 150Q-165 130-110 150T0 150T110 150T220 150T330 150V220H-220Z" fill="#fff" opacity=".18"/></g><g class="wv w2"><path d="M-220 176Q-165 156-110 176T0 176T110 176T220 176T330 176V220H-220Z" fill="#fff" opacity=".28"/></g>'),
+ stars:ART('<rect width="220" height="220" fill="#070b1f"/>'+stars+'<path d="M128 46a46 46 0 1 0 46 64a36 36 0 1 1-46-64z" fill="var(--lamp)"/>'),
+ sunrise:ART('<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1030"/><stop offset="1" stop-color="#7a3b1d"/></linearGradient></defs><rect width="220" height="220" fill="url(#sg)"/>'+[...Array(9)].map((_,i)=>`<line x1="110" y1="150" x2="110" y2="70" stroke="var(--lamp)" stroke-width="3" opacity=".5" transform="rotate(${-80+i*20} 110 150)"/>`).join("")+'<circle cx="110" cy="150" r="42" fill="var(--lamp)"/><rect y="150" width="220" height="70" fill="#0b0b0e"/>'),
+ plain:ART('<rect width="220" height="220" fill="#101014"/><polygon points="110,50 190,88 110,126 30,88" fill="var(--lamp)"/><path d="M62 108v38q48 28 96 0v-38l-48 22z" fill="#fff" opacity=".9"/>')
+};
+function leaveLogin(){document.body.classList.remove("lm");if(document.body.dataset.mode==="light")document.body.classList.remove("dk")}
 function lampInit(){
- const cols=["#f5c842","#7dd3fc","#f9a8d4","#86efac","#fdba74"];let i=0;
- const c=document.getElementById("cord");
- c.onclick=()=>{
-  c.classList.add("pull");setTimeout(()=>c.classList.remove("pull"),220);
+ const c=document.getElementById("cord"); if(!c) return;
+ const cols=["#f5c842","#7dd3fc","#f9a8d4","#86efac","#fdba74"],L=document.querySelector(".lamp");let i=0,y0=null;
+ const toggle=()=>{
   i=(i+1)%(cols.length+1);
-  document.body.classList.toggle("lit",i!==cols.length);
-  if(i!==cols.length) document.body.style.setProperty("--lamp",cols[i]);
+  const on=i!==cols.length;
+  document.body.classList.toggle("lit",on);
+  if(on) document.body.style.setProperty("--lamp",cols[i]);
+  L.classList.remove("flick","bump");void L.getBoundingClientRect();
+  L.classList.add("bump");if(on)L.classList.add("flick");
  };
+ c.onpointerdown=e=>{y0=e.clientY;c.setPointerCapture(e.pointerId);c.style.transition="none"};
+ c.onpointermove=e=>{if(y0===null)return;c.style.transform=`translateY(${Math.max(0,Math.min(34,(e.clientY-y0)*.5))}px)`};
+ c.onpointerup=()=>{if(y0===null)return;y0=null;c.style.transition="";c.style.transform="";toggle()};
+ c.onpointercancel=()=>{y0=null;c.style.transition="";c.style.transform=""};
 }
 
 const top_=title=>{app.innerHTML=`<button class="btn" id="back">رجوع</button><h2>${title}</h2><div id="v"></div>`;back.onclick=home};
 
 function register(){
- document.body.classList.remove("lm");
+ leaveLogin();
  app.innerHTML=`<div class="box"><h2>طلب تسجيل</h2><input id="n" placeholder="الاسم الرباعي"><input id="em" placeholder="الرقم الجامعي"><input id="ml" type="email" placeholder="بريدك الإلكتروني"><input id="np" type="password" placeholder="كلمة مرور (8 أحرف على الأقل)"><button class="btn" id="send">إرسال للاعتماد</button><button class="btn" id="back">رجوع</button></div>`;
  back.onclick=login;
  send.onclick=async()=>{
@@ -218,7 +244,7 @@ function register(){
 }
 
 function forgot(){
- document.body.classList.remove("lm");
+ leaveLogin();
  if(!db) return alert("استعادة كلمة المرور تعمل بعد ربط قاعدة البيانات");
  app.innerHTML=`<div class="box"><h2>استعادة كلمة المرور</h2><input id="fm" type="email" placeholder="البريد المسجل"><button class="btn" id="sc">أرسل الرمز</button><input id="cd" inputmode="numeric" placeholder="الرمز من البريد"><input id="nw" type="password" placeholder="كلمة المرور الجديدة"><button class="btn" id="sv">تغيير كلمة المرور</button><button class="btn" id="back">رجوع</button></div>`;
  back.onclick=login;
@@ -292,7 +318,7 @@ function settings(){
   const l=document.createElement("label");
   l.innerHTML=`${label}<select>${Object.entries(opts).map(([k,t])=>`<option value="${k}">${t}</option>`).join("")}</select>`;
   const s=l.querySelector("select");s.value=document.body.dataset[key];
-  s.onchange=()=>{document.body.dataset[key]=s.value;store.set(key,s.value)};
+  s.onchange=()=>{document.body.dataset[key]=s.value;store.set(key,s.value);if(key==="mode")document.body.classList.toggle("dk",s.value!=="light")};
   st.append(l);
  });
  const l=document.createElement("label");
