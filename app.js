@@ -20,28 +20,35 @@ const THEMES=[["#14213D","#FCA311"],["#7A1F2B","#E8B84A"],["#0B5D4E","#F2C14E"],
 
 const db = SUPABASE_URL&&SUPABASE_ANON_KEY ? supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
 const app=document.getElementById("app"), who=document.getElementById("who");
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let me=null;
 document.body.classList.add("dk","lit");
 {const cols=[null,"#7dd3fc","#f9a8d4","#86efac","#fdba74","#f5c842"];let i=0;
  const bl=document.getElementById("bulb"); if(bl) bl.onclick=()=>{i=(i+1)%cols.length;cols[i]?document.body.style.setProperty("--lamp",cols[i]):document.body.style.removeProperty("--lamp")}}
+const EN={"جامعتي": "Jamiati", "جامعة النيل الأبيض": "White Nile University", "تسجيل الدخول": "Login", "الرقم الجامعي": "University number", "كلمة المرور": "Password", "دخول": "Sign in", "نسيت كلمة المرور؟": "Forgot password?", "طالب جديد؟ أنشئ حسابك": "New student? Create account", "رجوع": "Back", "طلب تسجيل": "Registration request", "الاسم الرباعي": "Full name", "بريدك الإلكتروني": "Your email", "كلمة مرور (8 أحرف على الأقل)": "Password (8+ characters)", "إرسال للاعتماد": "Submit for approval", "استعادة كلمة المرور": "Reset password", "البريد المسجل": "Registered email", "أرسل الرمز": "Send code", "الرمز من البريد": "Code from email", "كلمة المرور الجديدة": "New password", "تغيير كلمة المرور": "Change password", "تسجيل الخروج": "Sign out", "الضبط": "Settings", "الألوان": "Colors", "اللغة": "Language", "نموذج التصميم": "Layout", "شكل الأيقونات": "Icon style", "الحركة": "Motion", "الإعلانات": "Announcements", "المحاضرات أونلاين": "Online lectures", "الواجبات": "Assignments", "الجدول": "Schedule", "النتائج": "Results", "الحضور": "Attendance", "البوابة": "Gate", "السلوك": "Behaviour", "الرسوم": "Fees", "المكتبة": "Library", "الطلبات": "Requests", "بطاقتي": "My card", "مسح البطاقة": "Scan card", "اعتماد الطلاب": "Approve students", "الحسابات": "Accounts", "لوحة المدير": "Dashboard", "قائمة الطلاب": "Student roster", "إضافة": "Add", "حفظ": "Save", "اعتماد": "Approve", "حذف": "Delete", "حذف سجلات": "Delete records", "لا توجد بيانات بعد.": "No data yet.", "طالب": "Student", "أستاذ": "Teacher", "الشؤون العلمية": "Academic affairs", "المالية": "Finance", "المدير": "Director", "مدير النظام": "System admin", "في الانتظار": "Pending", "السبت": "Saturday", "الأحد": "Sunday", "الاثنين": "Monday", "الثلاثاء": "Tuesday", "الأربعاء": "Wednesday", "الخميس": "Thursday", "المقرر": "Course", "القاعة": "Room", "الوقت (مثال 8:00 - 10:00)": "Time (e.g. 8:00 - 10:00)", "اليوم": "Day", "الدرجة من 100": "Grade out of 100", "الساعات المعتمدة": "Credit hours", "المبلغ": "Amount", "ملاحظة": "Note", "رسوم مستحقة": "Fees due", "دفعة مسددة": "Payment made", "حاضر": "Present", "غائب": "Absent", "معذور": "Excused", "الحالة": "Status", "التاريخ": "Date", "النوع": "Type", "التفاصيل": "Details", "عنوان الإعلان": "Announcement title", "نص الإعلان": "Announcement text", "بطاقات": "Cards", "قائمة": "List", "جريء": "Bold", "ناعم": "Soft", "إطارات": "Outlined", "دوائر": "Circles", "شريط جانبي": "Side bar", "خطية": "Line", "دائرية ملونة": "Colored circle", "مظللة": "Shaded", "مربعة ملونة": "Colored square", "مضيئة": "Glow", "طفو": "Float", "نبض": "Pulse", "تأرجح": "Swing", "دوران": "Flip", "قفز": "Jump", "بدون": "None", "العربية": "Arabic", "إنذار": "Warning", "مخالفة": "Violation", "سلوك حسن": "Good conduct", "دخول اليوم": "Entries today", "الطلاب المعتمدون": "Approved students", "الموظفون": "Staff", "طلبات بانتظار الاعتماد": "Pending requests", "دخول البوابة اليوم": "Gate entries today", "طلبات الطلاب": "Student requests", "التحقق وسجّل الدخول": "Verify and sign in", "تحقق وسجّل الدخول": "Verify and log entry", "أو اكتب الرقم": "Or type the number", "الرقم الجامعي للطالب": "Student number", "اكتب الرقم": "Type the number"};
+let lang=store.get("lang","ar");
+const tr=root=>{
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){const t=n.nodeValue.trim();if(EN[t])n.nodeValue=n.nodeValue.replace(t,EN[t])}
+ root.querySelectorAll("[placeholder]").forEach(e=>{const p=e.getAttribute("placeholder");if(EN[p])e.setAttribute("placeholder",EN[p])});
+};
+if(lang==="en"){
+ document.documentElement.lang="en";document.documentElement.dir="ltr";
+ let q=0;const ob=new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{ob.disconnect();tr(document.body);ob.observe(document.body,{childList:true,subtree:true});q=0})});
+ ob.observe(document.body,{childList:true,subtree:true});tr(document.body);
+}
+const setLang=l=>{store.set("lang",l);location.reload()};
+{const lg=document.getElementById("lg");if(lg){lg.textContent=lang==="en"?"ع":"EN";lg.onclick=()=>setLang(lang==="en"?"ar":"en")}}
 const libs={};
 const lib=s=>libs[s]||(libs[s]=new Promise((ok,no)=>{const e=document.createElement("script");e.src=s;e.onload=ok;e.onerror=()=>no(new Error("lib"));document.head.append(e)}));
 const JSB="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js", H5Q="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
 function theme(i){const [p,a]=THEMES[i]||THEMES[0];document.documentElement.style.setProperty("--p",p);document.documentElement.style.setProperty("--a",a);document.body.style.removeProperty("--lamp");store.set("theme",i)}
-THEMES.forEach(([p,a],i)=>{const b=document.createElement("button");b.style.background=`linear-gradient(135deg,${p} 50%,${a} 50%)`;b.ariaLabel="ألوان "+(i+1);b.onclick=()=>theme(i);document.getElementById("themes").append(b)});
 theme(store.get("theme",0));
 const STYLES={look:["نموذج التصميم",{grid:"بطاقات",list:"قائمة",bold:"جريء",glass:"ناعم",outline:"إطارات",circles:"دوائر",side:"شريط جانبي"}],icon:["شكل الأيقونات",{line:"خطية",circle:"دائرية ملونة",soft:"مظللة",square:"مربعة ملونة",glow:"مضيئة"}],move:["الحركة",{float:"طفو",pulse:"نبض",swing:"تأرجح",flip:"دوران",jump:"قفز",none:"بدون"}]};
-Object.entries(STYLES).forEach(([key,[label,opts]])=>{
- const l=document.createElement("label");
- l.innerHTML=`${label}<select>${Object.entries(opts).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select>`;
- const s=l.querySelector("select"), saved=store.get(key,"");
- s.value=opts[saved]?saved:Object.keys(opts)[0];
- s.onchange=()=>{document.body.dataset[key]=s.value;store.set(key,s.value)};
- s.onchange();document.getElementById("styles").append(l);
-});
+for(const k in STYLES){const o=STYLES[k][1],sv=store.get(k,"");document.body.dataset[k]=o[sv]?sv:Object.keys(o)[0]}
+
 
 function login(){
  who.textContent=db?"جامعة النيل الأبيض":"⚠ الوضع التجريبي: القاعدة غير مربوطة";
@@ -72,8 +79,9 @@ function home(){
  who.textContent=ROLES[me.role]+" | "+me.username;
  const boss=["admin","director"].includes(me.role);
  const mine=Object.entries(MODS).filter(([k,m])=>boss||m[3]||me.role==="student"||m[2].includes(me.role));
- app.innerHTML=`<div class="grid">${[...Object.entries(EXTRA).filter(([k,m])=>m[2].includes(me.role)),...mine].map(([k,m])=>`<button class="tile" data-k="${k}">${svg(m[0])}${m[1]}</button>`).join("")}</div><button class="btn" id="out">تسجيل الخروج</button>`;
+ app.innerHTML=`<div class="grid">${[...Object.entries(EXTRA).filter(([k,m])=>m[2].includes(me.role)),...mine].map(([k,m])=>`<button class="tile" data-k="${k}">${svg(m[0])}${m[1]}</button>`).join("")}</div><button class="btn" id="set">الضبط</button><button class="btn" id="out">تسجيل الخروج</button>`;
  app.querySelectorAll(".tile").forEach(t=>t.onclick=()=>({card,scan,approve,users,dash,roster}[t.dataset.k]||(()=>page(t.dataset.k)))());
+ set.onclick=settings;
  out.onclick=async()=>{if(db)await db.auth.signOut();me=null;login()};
 }
 
@@ -276,6 +284,22 @@ function roster(){
  };
 }
 
+function settings(){
+ top_("الضبط");
+ v.innerHTML='<div class="box"><b>الألوان</b><div class="themes" id="th"></div></div><div class="box" id="st"></div>';
+ THEMES.forEach(([p,c],i)=>{const b=document.createElement("button");b.style.background=`linear-gradient(135deg,${p} 50%,${c} 50%)`;b.ariaLabel="ألوان "+(i+1);b.onclick=()=>theme(i);th.append(b)});
+ Object.entries(STYLES).forEach(([key,[label,opts]])=>{
+  const l=document.createElement("label");
+  l.innerHTML=`${label}<select>${Object.entries(opts).map(([k,t])=>`<option value="${k}">${t}</option>`).join("")}</select>`;
+  const s=l.querySelector("select");s.value=document.body.dataset[key];
+  s.onchange=()=>{document.body.dataset[key]=s.value;store.set(key,s.value)};
+  st.append(l);
+ });
+ const l=document.createElement("label");
+ l.innerHTML='اللغة<select><option value="ar">العربية</option><option value="en">English</option></select>';
+ const s=l.querySelector("select");s.value=lang;s.onchange=()=>setLang(s.value);st.append(l);
+}
+
 async function card(){
  top_("بطاقتي");
  v.innerHTML=`<div class="box"><b>${esc(me.full_name||"طالب تجريبي")}</b><svg id="bc"></svg></div>`;
@@ -301,3 +325,5 @@ function scan(){
  };
 }
 login();
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+
