@@ -337,7 +337,7 @@ function settings(){
   const l=document.createElement("label");
   l.innerHTML=`${label}<select>${Object.entries(opts).map(([k,t])=>`<option value="${k}">${t}</option>`).join("")}</select>`;
   const s=l.querySelector("select");s.value=document.body.dataset[key];
-  s.onchange=()=>{document.body.dataset[key]=s.value;store.set(key,s.value);if(key==="mode")document.body.classList.toggle("dk",s.value!=="light")};
+  s.onchange=()=>{document.body.dataset[key]=s.value;store.set(key,s.value);if(key==="mode")document.body.classList.toggle("dk",s.value!=="light");if(key==="mode")document.documentElement.classList.toggle("d0",s.value!=="light")};
   st.append(l);
  });
  const l=document.createElement("label");
