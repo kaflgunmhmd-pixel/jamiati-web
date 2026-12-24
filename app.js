@@ -86,7 +86,7 @@ function login(){
   if(!email.includes("@")) email=(await db.rpc("u_login_email",{uname:email,pw:pw.value})).data;
   if(!email) return fail("كلمة المرور أو الرقم غير صحيح. بعد عدة محاولات انتظر 15 دقيقة");
   const {data,error}=await db.auth.signInWithPassword({email,password:pw.value});
-  if(error) return fail("كلمة المرور أو الرقم غير صحيح، أو لا يوجد اتصال");
+if(error) return fail(error.message);
   const p=await db.from("u_profiles").select("username,role,full_name").eq("id",data.user.id).single();
   if(p.error) return alert("الحساب ليس له صلاحية بعد، راجع مدير النظام");
   if(p.data.role==="pending") return alert("طلبك في انتظار اعتماد الشؤون العلمية");
