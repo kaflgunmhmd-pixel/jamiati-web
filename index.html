@@ -20,3 +20,18 @@
 <script defer src="app.js"></script>
 </body>
 </html>
+<script>
+function showErr(m){
+ var d=document.createElement("pre");
+ d.dir="ltr";
+ d.style.cssText="position:fixed;bottom:0;left:0;right:0;z-index:999;background:#b00;color:#fff;padding:12px;margin:0;white-space:pre-wrap;font-size:13px";
+ d.textContent=m;
+ document.documentElement.appendChild(d);
+}
+addEventListener("error",function(e){
+ var t=e.target;
+ if(t&&t!==window&&(t.src||t.href)) showErr("فشل تحميل: "+(t.src||t.href));
+ else if(e.message) showErr(e.message+"\n"+e.filename+" : "+e.lineno);
+},true);
+addEventListener("unhandledrejection",function(e){showErr(String(e.reason))});
+</script>
