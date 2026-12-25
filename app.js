@@ -498,3 +498,5 @@ drawer=function(items){
  document.body.append(d);
  myAvatar().then(a=>{if(a)d.querySelector(".xu i").innerHTML=`<img src="${esc(a)}" alt="">`});
 };
+const addLogo=()=>{const c=document.querySelector(".lcard");if(c&&!c.querySelector(".xl"))c.insertAdjacentHTML("afterbegin",'<img class="xl" src="logo.png" alt="" style="display:block;width:100px;height:100px;margin:0 auto;border-radius:50%;background:#fff">')};
+new MutationObserver(addLogo).observe(app,{childList:true});addLogo();
