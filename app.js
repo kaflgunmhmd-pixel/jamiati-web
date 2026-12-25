@@ -425,4 +425,76 @@ function scan(){
 }
 login();
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
-
+const FONTS=["Cairo","Tajawal","Almarai","Changa","El Messiri","Amiri","Reem Kufi","IBM Plex Sans Arabic","Noto Kufi Arabic","Readex Pro"];
+const fl=document.createElement("link");fl.rel="stylesheet";
+fl.href="https://fonts.googleapis.com/css2?"+FONTS.map(f=>"family="+f.replace(/ /g,"+")).join("&")+"&display=swap";
+document.head.append(fl);
+const fs=document.createElement("style");document.head.append(fs);
+const applyFont=f=>{fs.textContent=f?`body,body *{font-family:"${f}",sans-serif!important}`:""};
+const applyZoom=z=>{document.body.style.zoom=z};
+applyFont(store.get("font",""));applyZoom(store.get("zoom",1));
+Object.assign(EN,{"حجم الخط":"Font size","شكل الخط":"Font style","الافتراضي":"Default"});
+const baseSettings=settings;
+settings=function(){
+ baseSettings();
+ const z=store.get("zoom",1),d=document.createElement("div");d.className="box";
+ d.innerHTML=`<b>حجم الخط</b><input type="range" min="0.85" max="1.3" step="0.05" value="${z}" style="width:100%">
+ <b>شكل الخط</b><select><option value="">الافتراضي</option>${FONTS.map(f=>`<option>${f}</option>`).join("")}</select>
+ <p style="text-align:center">مرحباً · Welcome 123</p>`;
+ document.getElementById("v").prepend(d);
+ const r=d.querySelector("input"),s=d.querySelector("select");
+ r.onchange=()=>{store.set("zoom",Number(r.value));applyZoom(r.value)};
+ s.value=store.get("font","");
+ s.onchange=()=>{store.set("font",s.value);applyFont(s.value)};
+};
+const person="M12 12a5 5 0 100-10 5 5 0 000 10zM3 21c0-8 18-8 18 0z";
+const chart="M3 14h4v7H3zM10 10h4v11h-4zM17 4h4v17h-4z";
+const FI={
+ news:["M3 10v4h3l2 6h3l-2-6h1l8 4V6l-8 4zM20 9h2v6h-2z","#f57c00"],
+ lectures:["M12 3L1 9l11 6 9-5v7h2V9zM5 13v4l7 4 7-4v-4l-7 4z","#4527a0"],
+ tasks:["M3 17v4h4L18 10l-4-4zM15 5l4 4 2-2-4-4z","#00838f"],
+ schedule:["M7 2h2v2h6V2h2v2h4v18H3V4h4zM5 10v10h14V10zM7 12h4v4H7z","#2e7d32"],
+ results:[chart,"#00897b"],
+ attendance:["M12 2a10 10 0 100 20 10 10 0 000-20zM10 17l-5-5 2-2 3 3 7-7 2 2z","#388e3c"],
+ gate:["M5 2h14v18h2v2H3v-2h2zM14 11v3h2v-3z","#6d4c41"],
+ behaviour:["M12 2l9 3v6c0 6-4 9-9 11-5-2-9-5-9-11V5z","#c62828"],
+ finance:["M2 5h20v14H2zM2 8v3h20V8zM5 14v2h6v-2z","#ad7b00"],
+ library:["M2 4c4-1 7 0 9 2v15c-2-2-5-3-9-2zM22 4c-4-1-7 0-9 2v15c2-2 5-3 9-2z","#0d47a1"],
+ requests:["M2 5h20v14H2zM4 7v1l8 5 8-5V7l-8 5z","#5e35b1"],
+ card:["M2 4h20v16H2zM5 8v8h2V8zM9 8v8h1V8zM12 8v8h3V8zM17 8v8h2V8z","#1565c0"],
+ scan:["M3 3h6v2H5v4H3zM15 3h6v6h-2V5h-4zM19 15h2v6h-6v-2h4zM3 15h2v4h4v2H3zM6 11h12v2H6z","#1565c0"],
+ users:[person,"#1565c0"],approve:[person,"#2e7d32"],roster:[chart,"#1565c0"],dash:[chart,"#ad1457"]
+};
+const fi=(d,c)=>`<svg class="fi" viewBox="0 0 24 24" style="fill:${c}"><path fill-rule="evenodd" d="${d}"/></svg>`;
+const xs=document.createElement("style");
+xs.textContent=`.fi{width:40px;height:40px;flex:none}.fi path{fill:inherit!important;stroke:none!important}
+.xdw{position:fixed;inset:0;background:#0008;z-index:99}
+.xdw aside{position:absolute;top:0;bottom:0;right:0;width:82%;overflow:auto;background:#fff;color:#14213d;display:flex;flex-direction:column}
+.xh{text-align:center;color:#fff;padding:40px 10px 14px;background:linear-gradient(#0a3fbfcc,#0a3fbf55),url(building.jpg) center/cover,#0a3fbf}
+.xh img{width:90px;height:90px;border-radius:50%;background:#fff}
+.xu{display:flex;gap:10px;align-items:center;padding:12px;border-bottom:1px solid #ddd}
+.xu i{width:64px;height:64px;border-radius:50%;background:#f5b301;display:grid;place-items:center;overflow:hidden;font-style:normal;font-size:26px}
+.xu i img{width:100%;height:100%;object-fit:cover}
+.xdw button{display:flex;gap:14px;align-items:center;width:100%;padding:11px 16px;border:0;border-bottom:1px solid #eee;background:none;color:inherit;font-size:16px}
+.xdw .fi{width:28px;height:28px}
+.xf{margin-top:auto;background:#0a3fbf;color:#fff;text-align:center;padding:14px;border-top:4px solid #f5b301}`;
+document.head.append(xs);
+const baseHome=home;
+home=function(){
+ baseHome();
+ document.querySelectorAll(".ut").forEach(t=>{const x=FI[t.dataset.k];if(x)t.querySelector("svg").outerHTML=fi(...x)});
+};
+drawer=function(items){
+ const d=document.createElement("div");d.className="xdw";
+ const row=(k,name,ic)=>`<button data-k="${k}">${fi(...ic)}<span>${name}</span></button>`;
+ d.innerHTML=`<aside><div class="xh"><img src="logo.png" alt=""><h3>جامعة النيل الأبيض</h3><div>White Nile University</div></div>
+ <div class="xu"><i>${initial()}</i><div><b>${esc(me.full_name||"طالب")}</b><br><small>الرقم الجامعي: ${esc(me.username||"—")}</small></div></div>
+ ${row("__home","الرئيسية",["M12 3l10 9h-3v9h-5v-6h-4v6H5v-9H2z","#0a3fbf"])}
+ ${items.map(([k,m])=>row(k,m[1],FI[k])).join("")}
+ ${row("__set","الضبط",["M10 2h4l1 4 4-1 2 4-3 3 3 3-2 4-4-1-1 4h-4l-1-4-4 1-2-4 3-3-3-3 2-4 4 1zM12 9a3 3 0 100 6 3 3 0 000-6z","#455a64"])}
+ ${row("__out","تسجيل الخروج",["M3 3h9v2H5v14h7v2H3zM16 7l5 5-5 5v-4H9v-2h7z","#c62828"])}
+ <div class="xf"><b>جامعة النيل الأبيض</b><br>بوابتك نحو المستقبل<br><small dir="ltr">Developed by: Mohammed Wali Al-Din</small></div></aside>`;
+ d.onclick=e=>{if(e.target===d)return d.remove();const b=e.target.closest("button");if(!b)return;d.remove();b.dataset.k==="__home"?home():route(b.dataset.k)};
+ document.body.append(d);
+ myAvatar().then(a=>{if(a)d.querySelector(".xu i").innerHTML=`<img src="${esc(a)}" alt="">`});
+};
