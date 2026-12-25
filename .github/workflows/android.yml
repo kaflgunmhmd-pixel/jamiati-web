@@ -32,7 +32,7 @@ jobs:
         run: |
           mkdir -p www
           cp index.html app.js config.js style.css www/
-
+          cp index.html app.js config.js style.css logo.png building.jpg www/
       - name: Create Android project
         run: npx cap add android
 
