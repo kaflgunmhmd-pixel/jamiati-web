@@ -16,8 +16,11 @@ const MODS={
 const svg=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="100" d="${d}"/></svg>`;
 // صفحات خاصة: [الأيقونة، الاسم، الأدوار]
 const EXTRA={roster:["M4 5h16v14H4zM4 10h16M9 10v9","قائمة الطلاب",["affairs","admin"]],dash:["M4 20V10M10 20V4M16 20v-7M22 20H2","لوحة المدير",["director","admin"]],users:["M5 21c0-6 14-6 14 0M12 3a4 4 0 100 8 4 4 0 000-8","الحسابات",["admin"]],card:["M3 5h18v14H3zM7 9v6M10 9v6M14 9v6M17 9v6","بطاقتي",["student"]],scan:["M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10","مسح البطاقة",["gate","admin"]],approve:["M9 11a4 4 0 100-8 4 4 0 000 8M3 21c0-8 12-8 12 0M16 11l2 2 4-4","اعتماد الطلاب",["affairs","admin"]]};
-const THEMES=[["#14213D","#FCA311"],["#7A1F2B","#E8B84A"],["#0B5D4E","#F2C14E"],["#2B3A8C","#4FD1C5"],["#4A2574","#FF8FAB"],["#1F2933","#8BD346"],["#06526E","#FF9F1C"],["#5C3A21","#D9B382"]];
+const THEMES=[["#0A3FBF","#F5B301"],["#14213D","#FCA311"],["#7A1F2B","#E8B84A"],["#0B5D4E","#F2C14E"],["#2B3A8C","#4FD1C5"],["#4A2574","#FF8FAB"],["#1F2933","#8BD346"],["#06526E","#FF9F1C"],["#5C3A21","#D9B382"]];
 
+const showErr=m=>{const e=document.getElementById("app");if(e)e.innerHTML=`<div class="box"><b>تعذر تشغيل التطبيق</b><p>${String(m).replace(/[<>&]/g,"")}</p><button class="btn" onclick="location.reload()">إعادة المحاولة</button></div>`};
+window.addEventListener("error",e=>{const p=document.querySelector("#app p");if(p&&/جاري التحميل/.test(p.textContent))showErr(e.message)});
+if(SUPABASE_URL&&SUPABASE_ANON_KEY&&!window.supabase){showErr("تعذر تحميل مكتبة قاعدة البيانات. تحقق من الإنترنت، وجرّب إيقاف VPN ثم أعد المحاولة.");throw new Error("supabase library missing")}
 const db = SUPABASE_URL&&SUPABASE_ANON_KEY ? supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
 const app=document.getElementById("app"), who=document.getElementById("who");
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -25,7 +28,7 @@ let me=null;
 document.body.classList.add("dk","lit");
 {const cols=[null,"#7dd3fc","#f9a8d4","#86efac","#fdba74","#f5c842"];let i=0;
  const bl=document.getElementById("bulb"); if(bl) bl.onclick=()=>{i=(i+1)%cols.length;cols[i]?document.body.style.setProperty("--lamp",cols[i]):document.body.style.removeProperty("--lamp")}}
-const EN={"تم":"Done","خطأ":"Error","تنبيه":"Notice","نعم":"Yes","إلغاء":"Cancel","واجهة الدخول":"Login screen","المصباح":"Lamp","النيل":"Nile","النجوم":"Stars","الشروق":"Sunrise","بسيطة":"Plain","وضع الألوان":"Color mode","داكن":"Dark","فاتح":"Light","متدرّج":"Gradient","جامعتي": "Jamiati", "جامعة النيل الأبيض": "White Nile University", "تسجيل الدخول": "Login", "الرقم الجامعي": "University number", "كلمة المرور": "Password", "دخول": "Sign in", "نسيت كلمة المرور؟": "Forgot password?", "طالب جديد؟ أنشئ حسابك": "New student? Create account", "رجوع": "Back", "طلب تسجيل": "Registration request", "الاسم الرباعي": "Full name", "بريدك الإلكتروني": "Your email", "كلمة مرور (8 أحرف على الأقل)": "Password (8+ characters)", "إرسال للاعتماد": "Submit for approval", "استعادة كلمة المرور": "Reset password", "البريد المسجل": "Registered email", "أرسل الرمز": "Send code", "الرمز من البريد": "Code from email", "كلمة المرور الجديدة": "New password", "تغيير كلمة المرور": "Change password", "تسجيل الخروج": "Sign out", "الضبط": "Settings", "الألوان": "Colors", "اللغة": "Language", "نموذج التصميم": "Layout", "شكل الأيقونات": "Icon style", "الحركة": "Motion", "الإعلانات": "Announcements", "المحاضرات أونلاين": "Online lectures", "الواجبات": "Assignments", "الجدول": "Schedule", "النتائج": "Results", "الحضور": "Attendance", "البوابة": "Gate", "السلوك": "Behaviour", "الرسوم": "Fees", "المكتبة": "Library", "الطلبات": "Requests", "بطاقتي": "My card", "مسح البطاقة": "Scan card", "اعتماد الطلاب": "Approve students", "الحسابات": "Accounts", "لوحة المدير": "Dashboard", "قائمة الطلاب": "Student roster", "إضافة": "Add", "حفظ": "Save", "اعتماد": "Approve", "حذف": "Delete", "حذف سجلات": "Delete records", "لا توجد بيانات بعد.": "No data yet.", "طالب": "Student", "أستاذ": "Teacher", "الشؤون العلمية": "Academic affairs", "المالية": "Finance", "المدير": "Director", "مدير النظام": "System admin", "في الانتظار": "Pending", "السبت": "Saturday", "الأحد": "Sunday", "الاثنين": "Monday", "الثلاثاء": "Tuesday", "الأربعاء": "Wednesday", "الخميس": "Thursday", "المقرر": "Course", "القاعة": "Room", "الوقت (مثال 8:00 - 10:00)": "Time (e.g. 8:00 - 10:00)", "اليوم": "Day", "الدرجة من 100": "Grade out of 100", "الساعات المعتمدة": "Credit hours", "المبلغ": "Amount", "ملاحظة": "Note", "رسوم مستحقة": "Fees due", "دفعة مسددة": "Payment made", "حاضر": "Present", "غائب": "Absent", "معذور": "Excused", "الحالة": "Status", "التاريخ": "Date", "النوع": "Type", "التفاصيل": "Details", "عنوان الإعلان": "Announcement title", "نص الإعلان": "Announcement text", "بطاقات": "Cards", "قائمة": "List", "جريء": "Bold", "ناعم": "Soft", "إطارات": "Outlined", "دوائر": "Circles", "شريط جانبي": "Side bar", "خطية": "Line", "دائرية ملونة": "Colored circle", "مظللة": "Shaded", "مربعة ملونة": "Colored square", "مضيئة": "Glow", "طفو": "Float", "نبض": "Pulse", "تأرجح": "Swing", "دوران": "Flip", "قفز": "Jump", "بدون": "None", "العربية": "Arabic", "إنذار": "Warning", "مخالفة": "Violation", "سلوك حسن": "Good conduct", "دخول اليوم": "Entries today", "الطلاب المعتمدون": "Approved students", "الموظفون": "Staff", "طلبات بانتظار الاعتماد": "Pending requests", "دخول البوابة اليوم": "Gate entries today", "طلبات الطلاب": "Student requests", "التحقق وسجّل الدخول": "Verify and sign in", "تحقق وسجّل الدخول": "Verify and log entry", "أو اكتب الرقم": "Or type the number", "الرقم الجامعي للطالب": "Student number", "اكتب الرقم": "Type the number"};
+const EN={"الخدمات":"Services","حسابي":"My account","تغيير الصورة":"Change photo","جدول اليوم":"Today","آخر الأخبار":"Latest news","الرئيسية":"Home","جامعة النيل الأبيض":"White Nile University","تم":"Done","خطأ":"Error","تنبيه":"Notice","نعم":"Yes","إلغاء":"Cancel","واجهة الدخول":"Login screen","المصباح":"Lamp","النيل":"Nile","النجوم":"Stars","الشروق":"Sunrise","بسيطة":"Plain","وضع الألوان":"Color mode","داكن":"Dark","فاتح":"Light","متدرّج":"Gradient","جامعتي": "Jamiati", "جامعة النيل الأبيض": "White Nile University", "تسجيل الدخول": "Login", "الرقم الجامعي": "University number", "كلمة المرور": "Password", "دخول": "Sign in", "نسيت كلمة المرور؟": "Forgot password?", "طالب جديد؟ أنشئ حسابك": "New student? Create account", "رجوع": "Back", "طلب تسجيل": "Registration request", "الاسم الرباعي": "Full name", "بريدك الإلكتروني": "Your email", "كلمة مرور (8 أحرف على الأقل)": "Password (8+ characters)", "إرسال للاعتماد": "Submit for approval", "استعادة كلمة المرور": "Reset password", "البريد المسجل": "Registered email", "أرسل الرمز": "Send code", "الرمز من البريد": "Code from email", "كلمة المرور الجديدة": "New password", "تغيير كلمة المرور": "Change password", "تسجيل الخروج": "Sign out", "الضبط": "Settings", "الألوان": "Colors", "اللغة": "Language", "نموذج التصميم": "Layout", "شكل الأيقونات": "Icon style", "الحركة": "Motion", "الإعلانات": "Announcements", "المحاضرات أونلاين": "Online lectures", "الواجبات": "Assignments", "الجدول": "Schedule", "النتائج": "Results", "الحضور": "Attendance", "البوابة": "Gate", "السلوك": "Behaviour", "الرسوم": "Fees", "المكتبة": "Library", "الطلبات": "Requests", "بطاقتي": "My card", "مسح البطاقة": "Scan card", "اعتماد الطلاب": "Approve students", "الحسابات": "Accounts", "لوحة المدير": "Dashboard", "قائمة الطلاب": "Student roster", "إضافة": "Add", "حفظ": "Save", "اعتماد": "Approve", "حذف": "Delete", "حذف سجلات": "Delete records", "لا توجد بيانات بعد.": "No data yet.", "طالب": "Student", "أستاذ": "Teacher", "الشؤون العلمية": "Academic affairs", "المالية": "Finance", "المدير": "Director", "مدير النظام": "System admin", "في الانتظار": "Pending", "السبت": "Saturday", "الأحد": "Sunday", "الاثنين": "Monday", "الثلاثاء": "Tuesday", "الأربعاء": "Wednesday", "الخميس": "Thursday", "المقرر": "Course", "القاعة": "Room", "الوقت (مثال 8:00 - 10:00)": "Time (e.g. 8:00 - 10:00)", "اليوم": "Day", "الدرجة من 100": "Grade out of 100", "الساعات المعتمدة": "Credit hours", "المبلغ": "Amount", "ملاحظة": "Note", "رسوم مستحقة": "Fees due", "دفعة مسددة": "Payment made", "حاضر": "Present", "غائب": "Absent", "معذور": "Excused", "الحالة": "Status", "التاريخ": "Date", "النوع": "Type", "التفاصيل": "Details", "عنوان الإعلان": "Announcement title", "نص الإعلان": "Announcement text", "بطاقات": "Cards", "قائمة": "List", "جريء": "Bold", "ناعم": "Soft", "إطارات": "Outlined", "دوائر": "Circles", "شريط جانبي": "Side bar", "خطية": "Line", "دائرية ملونة": "Colored circle", "مظللة": "Shaded", "مربعة ملونة": "Colored square", "مضيئة": "Glow", "طفو": "Float", "نبض": "Pulse", "تأرجح": "Swing", "دوران": "Flip", "قفز": "Jump", "بدون": "None", "العربية": "Arabic", "إنذار": "Warning", "مخالفة": "Violation", "سلوك حسن": "Good conduct", "دخول اليوم": "Entries today", "الطلاب المعتمدون": "Approved students", "الموظفون": "Staff", "طلبات بانتظار الاعتماد": "Pending requests", "دخول البوابة اليوم": "Gate entries today", "طلبات الطلاب": "Student requests", "التحقق وسجّل الدخول": "Verify and sign in", "تحقق وسجّل الدخول": "Verify and log entry", "أو اكتب الرقم": "Or type the number", "الرقم الجامعي للطالب": "Student number", "اكتب الرقم": "Type the number"};
 let lang=store.get("lang","ar");
 const tr=root=>{
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
@@ -65,12 +68,13 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 
 function theme(i){const [p,a]=THEMES[i]||THEMES[0];document.documentElement.style.setProperty("--p",p);document.documentElement.style.setProperty("--a",a);document.body.style.removeProperty("--lamp");store.set("theme",i)}
 theme(store.get("theme",0));
-const STYLES={look:["نموذج التصميم",{grid:"بطاقات",list:"قائمة",bold:"جريء",glass:"ناعم",outline:"إطارات",circles:"دوائر",side:"شريط جانبي"}],icon:["شكل الأيقونات",{line:"خطية",circle:"دائرية ملونة",soft:"مظللة",square:"مربعة ملونة",glow:"مضيئة"}],login:["واجهة الدخول",{lamp:"المصباح",nile:"النيل",stars:"النجوم",sunrise:"الشروق",plain:"بسيطة"}],mode:["وضع الألوان",{dark:"داكن",light:"فاتح",aurora:"متدرّج"}],move:["الحركة",{float:"طفو",pulse:"نبض",swing:"تأرجح",flip:"دوران",jump:"قفز",none:"بدون"}]};
+const STYLES={look:["نموذج التصميم",{grid:"بطاقات",list:"قائمة",bold:"جريء",glass:"ناعم",outline:"إطارات",circles:"دوائر",side:"شريط جانبي"}],icon:["شكل الأيقونات",{line:"خطية",circle:"دائرية ملونة",soft:"مظللة",square:"مربعة ملونة",glow:"مضيئة"}],login:["واجهة الدخول",{lamp:"المصباح",nile:"النيل",stars:"النجوم",sunrise:"الشروق",plain:"بسيطة"}],mode:["وضع الألوان",{light:"فاتح",dark:"داكن",aurora:"متدرّج"}],move:["الحركة",{float:"طفو",pulse:"نبض",swing:"تأرجح",flip:"دوران",jump:"قفز",none:"بدون"}]};
 for(const k in STYLES){const o=STYLES[k][1],sv=store.get(k,"");document.body.dataset[k]=o[sv]?sv:Object.keys(o)[0]}
 if(document.body.dataset.mode==="light")document.body.classList.remove("dk");
 
 
 function login(){
+ document.body.classList.remove("uh");
  who.textContent=db?"جامعة النيل الأبيض":"⚠ الوضع التجريبي: القاعدة غير مربوطة";
  document.body.classList.add("lm","lit","dk");
  app.innerHTML=`${LOGINART[document.body.dataset.login]||LAMP}<div class="box lcard"><h2>تسجيل الدخول</h2>${db?
@@ -86,23 +90,72 @@ function login(){
   if(!email.includes("@")) email=(await db.rpc("u_login_email",{uname:email,pw:pw.value})).data;
   if(!email) return fail("كلمة المرور أو الرقم غير صحيح. بعد عدة محاولات انتظر 15 دقيقة");
   const {data,error}=await db.auth.signInWithPassword({email,password:pw.value});
-if(error) return fail(error.message);
+  if(error) return fail("كلمة المرور أو الرقم غير صحيح، أو لا يوجد اتصال");
   const p=await db.from("u_profiles").select("username,role,full_name").eq("id",data.user.id).single();
   if(p.error) return alert("الحساب ليس له صلاحية بعد، راجع مدير النظام");
   if(p.data.role==="pending") return alert("طلبك في انتظار اعتماد الشؤون العلمية");
-  me=p.data;home();notify("تم تسجيل الدخول","ok");
+  me={...p.data,id:data.user.id};home();notify("تم تسجيل الدخول","ok");
  };
 }
 
+const DAYSN=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],PAST=["#E6E9FB","#E3F0FD","#E1F5EA","#FFEBDD","#DDF5EA","#E9E5FB"];
+const route=k=>k==="__set"?settings():k==="__out"?logout():({card,scan,approve,users,dash,roster}[k]||(()=>page(k)))();
+const logout=async()=>{if(db)await db.auth.signOut();me=null;login()};
+async function myAvatar(){
+ if(me.avatar!==undefined) return me.avatar;
+ let av=null;
+ if(db){try{const r=await db.from("u_profiles").select("avatar").eq("id",me.id).single();av=r.data&&r.data.avatar||null}catch{}}
+ else av=store.get("avatar_"+me.username,null);
+ return me.avatar=av;
+}
+const initial=()=>esc(((me.full_name||me.username||"؟")+"")[0]);
 function home(){
- leaveLogin();
- who.textContent=ROLES[me.role]+" | "+me.username;
+ leaveLogin();document.body.classList.add("uh");
  const boss=["admin","director"].includes(me.role);
  const mine=Object.entries(MODS).filter(([k,m])=>boss||m[3]||me.role==="student"||m[2].includes(me.role));
- app.innerHTML=`<div class="grid">${[...Object.entries(EXTRA).filter(([k,m])=>m[2].includes(me.role)),...mine].map(([k,m])=>`<button class="tile" data-k="${k}">${svg(m[0])}${m[1]}</button>`).join("")}</div><button class="btn" id="set">الضبط</button><button class="btn" id="out">تسجيل الخروج</button>`;
- app.querySelectorAll(".tile").forEach(t=>t.onclick=()=>({card,scan,approve,users,dash,roster}[t.dataset.k]||(()=>page(t.dataset.k)))());
- set.onclick=settings;
- out.onclick=async()=>{if(db)await db.auth.signOut();me=null;login()};
+ const items=[...Object.entries(EXTRA).filter(([k,m])=>m[2].includes(me.role)),...mine];
+ const fn=(me.full_name||me.username||"").split(" ")[0];
+ who.textContent=ROLES[me.role]+" | "+me.username;
+ app.innerHTML=`<section class="hero"><div class="tb"><button class="ib" id="mn" aria-label="القائمة">${svg("M4 7h16M4 12h16M4 17h16")}</button></div><img class="lg" src="logo.png" alt=""><h2>جامعة النيل الأبيض</h2><p class="en">White Nile University</p><small>معاً .. نحو مستقبل أفضل</small></section>
+<section class="pc"><div class="av" id="av">${initial()}</div><div><b>مرحباً بك يا ${esc(fn)}</b><p>${ROLES[me.role]} · ${esc(me.username)}</p></div></section>
+<div class="td" id="td">جدول اليوم: ...</div>
+<div class="ug" id="ug">${items.map(([k,m],i)=>`<button class="ut" style="background:${PAST[i%6]}" data-k="${k}">${svg(m[0])}<span>${m[1]}</span></button>`).join("")}</div>
+<section class="nw" id="nw"><b>آخر الأخبار</b><p>...</p></section>
+<nav class="bn"><button class="on" data-n="h">${svg("M3 11l9-8 9 8v10h-6v-6H9v6H3z")}الرئيسية</button><button data-n="s">${svg("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z")}الخدمات</button><button data-n="n">${svg(MODS.news[0])}الإعلانات</button><button data-n="a">${svg("M12 12a4 4 0 100-8 4 4 0 000 8M4 21c0-5 16-5 16 0")}حسابي</button></nav>`;
+ app.querySelectorAll(".ut").forEach(t=>t.onclick=()=>route(t.dataset.k));
+ mn.onclick=()=>drawer(items);
+ app.querySelectorAll(".bn button").forEach(b=>b.onclick=()=>{const n=b.dataset.n;n==="h"?scrollTo(0,0):n==="s"?ug.scrollIntoView({behavior:"smooth"}):n==="n"?page("news"):profile()});
+ myAvatar().then(av=>{const e=document.getElementById("av");if(e&&av)e.innerHTML=`<img src="${esc(av)}" alt="">`});
+ Promise.all([load("schedule"),load("news")]).then(([s,n])=>{
+  if(!document.getElementById("td")) return;
+  const day=DAYSN[new Date().getDay()],t=s.filter(x=>(x.data||{}).day===day);
+  td.textContent="جدول اليوم: "+day+(t.length?" · "+t.length+" محاضرة · "+(t[0].data.course||"")+" "+(t[0].data.time||""):" · لا توجد محاضرات");
+  if(n[0]){const d=n[0].data||{};nw.innerHTML=`<b>آخر الأخبار</b><p>${esc(d.topic||n[0].title)}</p><small>${new Date(n[0].created_at||n[0].id).toLocaleDateString("ar")}</small>`}
+  else nw.innerHTML="<b>آخر الأخبار</b><p>لا توجد أخبار بعد</p>";
+ });
+}
+function drawer(items){
+ const d=document.createElement("div");d.className="dw";
+ d.innerHTML=`<aside><img class="lg" src="logo.png" alt=""><b>جامعة النيل الأبيض</b><small>White Nile University</small>${items.map(([k,m])=>`<button data-k="${k}">${svg(m[0])}${m[1]}</button>`).join("")}<button data-k="__set">${svg("M12 15a3 3 0 100-6 3 3 0 000 6M19 12l2-1-2-4-2 1-2-1V5h-4v2l-2 1-2-1-2 4 2 1v2l-2 1 2 4 2-1 2 1v2h4v-2l2-1 2 1 2-4-2-1z")}الضبط</button><button data-k="__out">${svg("M9 4H4v16h5M16 8l4 4-4 4M20 12H9")}تسجيل الخروج</button></aside>`;
+ d.onclick=e=>{if(e.target===d){d.remove();return}const b=e.target.closest("button");if(!b)return;d.remove();route(b.dataset.k)};
+ document.body.append(d);
+}
+async function profile(){
+ top_("حسابي");
+ const av=await myAvatar();
+ v.innerHTML=`<div class="box" style="text-align:center"><div class="av big">${av?`<img src="${esc(av)}" alt="">`:initial()}</div><b>${esc(me.full_name||me.username)}</b><p>${ROLES[me.role]} · ${esc(me.username)}</p><label class="btn" style="display:block;text-align:center">تغيير الصورة<input type="file" id="pf" accept="image/*" hidden></label></div><button class="btn" id="ps">الضبط</button><button class="btn" id="po">تسجيل الخروج</button>`;
+ ps.onclick=settings;po.onclick=logout;
+ pf.onchange=async()=>{
+  const f=pf.files[0];if(!f)return;
+  try{
+   const img=await createImageBitmap(f),s=Math.min(img.width,img.height),c=document.createElement("canvas");c.width=c.height=160;
+   c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);
+   const url=c.toDataURL("image/jpeg",.7);
+   if(db){const {error}=await db.rpc("u_set_avatar",{a:url});if(error)return alert("تعذر حفظ الصورة")}
+   else store.set("avatar_"+me.username,url);
+   me.avatar=url;profile();alert("تم حفظ الصورة");
+  }catch{alert("تعذر قراءة الصورة")}
+ };
 }
 
 async function load(k){
@@ -112,6 +165,7 @@ async function load(k){
 }
 
 async function page(k){
+ document.body.classList.remove("uh");
  const [icon,name,writers]=MODS[k], rows=await load(k);
  if(FORMS[k]) return formPage(k,rows);
  const can=me.role==="admin"||writers.includes(me.role), st=me.role==="student";
@@ -246,7 +300,7 @@ function lampInit(){
  c.onpointercancel=()=>{y0=null;c.style.transition="";c.style.transform=""};
 }
 
-const top_=title=>{app.innerHTML=`<button class="btn" id="back">رجوع</button><h2>${title}</h2><div id="v"></div>`;back.onclick=home};
+const top_=title=>{document.body.classList.remove("uh");app.innerHTML=`<button class="btn" id="back">رجوع</button><h2>${title}</h2><div id="v"></div>`;back.onclick=home};
 
 function register(){
  leaveLogin();
