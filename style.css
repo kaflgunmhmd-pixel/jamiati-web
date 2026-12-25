@@ -88,3 +88,45 @@ body.lit .lamp .mote{animation:mote 6s ease-in-out infinite}
 #cord{touch-action:none}
 [data-move=none] .lamp .sway,[data-move=none] .lamp .mote{animation:none}
 @media(prefers-reduced-motion){.lamp .sway,.lamp .mote{animation:none}}
+.toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translate(-50%,-150%);width:min(92vw,420px);z-index:99;display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:#14141a;color:#f3e9c6;border:1px solid #8884;box-shadow:0 12px 40px #0008;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);overflow:hidden}
+.toast.show{transform:translate(-50%,0)}
+.toast i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--tc)}
+.toast svg{width:20px;height:20px;stroke:#111;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.toast b{display:block;font-size:12px;opacity:.75}
+.toast .m{font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.toast::after{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:var(--tc);transform-origin:right;animation:tb 3.6s linear forwards}
+@keyframes tb{to{transform:scaleX(0)}}
+.t-ok{--tc:#34d399}.t-err{--tc:#f87171}.t-info{--tc:#fbbf24}
+.modal{position:fixed;inset:0;background:#000a;z-index:100;display:grid;place-items:center;padding:20px}
+.modal>div{background:#14141a;color:#f3e9c6;border:1px solid #8884;border-radius:20px;padding:20px;width:min(92vw,360px)}
+.modal p{margin-bottom:14px;font-size:16px}.modal .row{display:flex;gap:10px}.modal .row .btn{flex:1;margin-top:0}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(9px)}40%,80%{transform:translateX(-9px)}}
+body.uh header{display:none}
+body.uh main{padding:0 0 88px;max-width:560px}
+.hero{background:linear-gradient(165deg,var(--p),color-mix(in srgb,var(--p) 55%,#6aa8ff));color:#fff;text-align:center;padding:14px 16px 64px;border-radius:0 0 34px 34px}
+.hero .tb{display:flex}
+.ib{background:#fff3;border:0;border-radius:14px;width:46px;height:46px;color:#fff;display:grid;place-items:center;cursor:pointer}
+.ib .ic{stroke:#fff;animation:none;margin:0;width:26px;height:26px}
+.hero .lg{width:96px;height:96px;border-radius:50%;background:#fff;border:3px solid #fff;margin:0 auto 8px;display:block}
+.hero h2{font-size:24px;color:#fff}.hero .en{margin:0;font-size:16px}.hero small{opacity:.9}
+.pc{display:flex;gap:14px;align-items:center;background:var(--card);margin:-44px 14px 10px;padding:14px;border-radius:22px;box-shadow:0 8px 24px #0002;position:relative}
+.pc p{margin:0;opacity:.75;font-size:14px}
+.av{flex:none;width:68px;height:68px;border-radius:50%;background:var(--a);color:#111;display:grid;place-items:center;font-size:28px;font-weight:700;overflow:hidden;border:3px solid #fff}
+.av img{width:100%;height:100%;object-fit:cover}.av.big{width:110px;height:110px;margin:0 auto 10px;font-size:44px}
+.td{margin:0 14px 12px;padding:12px;border-radius:14px;background:var(--p);color:#fff;text-align:center;font-weight:700}
+.ug{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 14px}
+.ut{border:0;border-radius:20px;padding:16px 6px;color:#14213D;font:inherit;font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.ut .ic{stroke:var(--p);animation:none;margin:0}
+.nw{margin:14px;padding:14px;border-radius:20px;background:var(--card);border:1px solid #8882}
+.nw p{margin:4px 0}
+.bn{position:fixed;inset:auto 0 0 0;display:flex;background:var(--card);border-top:1px solid #8883;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));z-index:50}
+.bn button{flex:1;background:none;border:0;color:inherit;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.7;cursor:pointer}
+.bn .on{opacity:1;color:var(--p);font-weight:700}
+.bn .ic{width:26px;height:26px;margin:0;animation:none;stroke:currentColor}
+.dw{position:fixed;inset:0;background:#0008;z-index:90}
+.dw aside{position:absolute;top:0;bottom:0;right:0;width:min(80vw,320px);background:var(--card);color:var(--tx);padding:20px 14px;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.dw aside .lg{width:84px;height:84px;border-radius:50%;margin:0 auto}
+.dw aside b,.dw aside small{text-align:center}
+.dw aside button{display:flex;gap:12px;align-items:center;background:none;border:0;color:inherit;font:inherit;font-size:16px;padding:12px 8px;border-bottom:1px solid #8882;cursor:pointer}
+.dw .ic{width:24px;height:24px;margin:0;animation:none;stroke:var(--p)}
