@@ -500,3 +500,20 @@ drawer=function(items){
 };
 const addLogo=()=>{const c=document.querySelector(".lcard");if(c&&!c.querySelector(".xl"))c.insertAdjacentHTML("afterbegin",'<img class="xl" src="logo.png" alt="" style="display:block;width:100px;height:100px;margin:0 auto;border-radius:50%;background:#fff">')};
 new MutationObserver(addLogo).observe(app,{childList:true});addLogo();
+/* جدول الامتحانات */
+MODS.exams=["M4 6h16v15H4zM4 11h16M8 3v5M16 3v5","جدول الامتحانات",["affairs"],1];
+FORMS.exams={f:[["course","المقرر"],["date","التاريخ","date"],["time","الوقت"],["room","القاعة"]]};
+FI.exams=["M6 2h9l5 5v15H6zM9 12v2h8v-2zM9 16v2h8v-2z","#c62828"];
+EN["جدول الامتحانات"]="Exam schedule";
+const baseFormPage=formPage;
+formPage=function(k,rows){
+ baseFormPage(k,rows);
+ if(k!=="exams"||!rows.length) return;
+ app.querySelectorAll("p").forEach(p=>{if(p.textContent==="لا توجد بيانات بعد.")p.remove()});
+ const today=new Date();today.setHours(0,0,0,0);
+ const html=[...rows].sort((a,b)=>String(a.data.date).localeCompare(String(b.data.date))).map(x=>{
+  const d=x.data,n=Math.round((new Date(d.date+"T00:00")-today)/864e5);
+  return `<div class="box"><b>${esc(d.course)}</b><p>${esc(d.date)} · ${esc(d.time)} · ${esc(d.room)}</p><small>${n<0?"انتهى":n===0?"اليوم":"الأيام المتبقية: "+n}</small></div>`}).join("");
+ const h=app.querySelector("h3");
+ h?h.insertAdjacentHTML("beforebegin",html):app.insertAdjacentHTML("beforeend",html);
+};
