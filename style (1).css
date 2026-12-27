@@ -125,3 +125,19 @@ body .toast, body .toast * {
 .t-ok b { color: #0f6b47; }
 .t-err { --tc: #c62828; }
 .t-info { --tc: #9a6200; }
+/* إصلاح شكل الأيقونات والحركة */
+[data-icon=circle] .ut .fi,
+[data-icon=square] .ut .fi,
+[data-icon=soft] .ut .fi {
+  width: 56px; height: 56px; padding: 11px;
+}
+[data-icon=circle] .ut .fi { fill: #14213d !important; background: var(--a); border-radius: 50%; }
+[data-icon=square] .ut .fi { fill: #fff !important; background: var(--p); border-radius: 14px; }
+[data-icon=soft] .ut .fi { background: #8883; border-radius: 18px; }
+[data-icon=glow] .ut .fi { filter: drop-shadow(0 0 7px var(--a)); }
+
+[data-move=float] .ut .fi { animation: float 2.6s ease-in-out 2; }
+[data-move=pulse] .ut .fi { animation: pulse 2.6s ease-in-out 2; }
+[data-move=swing] .ut .fi { animation: swing 2.6s ease-in-out 2; }
+[data-move=flip] .ut .fi { animation: flip 2.6s ease-in-out 2; }
+[data-move=jump] .ut .fi { animation: jump 1.4s ease-in-out 2; }
