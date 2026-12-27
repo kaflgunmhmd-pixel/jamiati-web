@@ -517,3 +517,14 @@ formPage=function(k,rows){
  const h=app.querySelector("h3");
  h?h.insertAdjacentHTML("beforebegin",html):app.insertAdjacentHTML("beforeend",html);
 };
+/* عرض آخر نسخة محفوظة عند انقطاع الإنترنت */
+const baseLoad=load;
+load=async function(k){
+ if(!db) return baseLoad(k);
+ const key="c_"+me.id+"_"+k;
+ const {data,error}=await db.from("u_records").select("*").eq("module",k).order("id",{ascending:false});
+ if(!error){store.set(key,data);return data}
+ const saved=store.get(key,null);
+ if(saved){notify("لا يوجد اتصال، تظهر آخر نسخة محفوظة","info");return saved}
+ notify("تعذر تحميل البيانات","err");return [];
+};
