@@ -102,3 +102,26 @@ body.lit .lamp .mote{animation:mote 6s ease-in-out infinite}
 .modal p{margin-bottom:14px;font-size:16px}.modal .row{display:flex;gap:10px}.modal .row .btn{flex:1;margin-top:0}
 .shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(9px)}40%,80%{transform:translateX(-9px)}}
+/* رسالة النموذج 2: Tajawal، أبيض وأخضر */
+body .toast, body .toast * {
+  font-family: "Tajawal", sans-serif !important;
+}
+.toast {
+  width: min(94vw, 440px);
+  padding: 16px 18px 20px;
+  gap: 14px;
+  border-radius: 20px;
+  background: #fff;
+  color: #14213d;
+  border: 2px solid #d5eee2;
+  box-shadow: 0 8px 20px #0003;
+}
+.toast i { width: 46px; height: 46px; }
+.toast svg { width: 28px; height: 28px; stroke: #fff; stroke-width: 3; }
+.toast b { font-size: 19px; opacity: 1; color: var(--tc); }
+.toast .m { display: block; font-size: 23px; font-weight: 700; }
+.toast::after { height: 5px; }
+.t-ok { --tc: #12805a; }
+.t-ok b { color: #0f6b47; }
+.t-err { --tc: #c62828; }
+.t-info { --tc: #9a6200; }
