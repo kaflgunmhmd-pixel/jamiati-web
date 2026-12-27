@@ -43,3 +43,10 @@
 
   if (bio() && localStorage.getItem('fp') === '1') lock();
 })();
+(function () {
+  const b = document.createElement('button');
+  b.textContent = '👆 البصمة';
+  b.style.cssText = 'position:fixed;bottom:16px;left:16px;z-index:99999;padding:12px 18px;border:0;border-radius:30px;background:#0b2545;color:#fff;font-size:16px';
+  b.onclick = () => window.toggleFingerprint();
+  document.body.appendChild(b);
+})();
