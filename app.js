@@ -579,3 +579,52 @@ page=async function(k){
  if(k==="qrscan") return qrScan();
  return basePage(k);
 };
+/* تأثير الضغط + أشكال الأيقونات + شاشة الدخول */
+STYLES.press=["تأثير الضغط",{water:"موجة ماء",push:"ضغطة للداخل",glow:"توهج",bounce:"ارتداد",none:"بدون"}];
+document.body.dataset.press=store.get("press","water");
+STYLES.icon[1].line="ملونة (الأصلية)";
+
+const ux=document.createElement("style");
+ux.textContent=`
+.ug,.ut,.bn{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.ut{position:relative;overflow:hidden;transition:transform .15s,box-shadow .2s}
+.rip{position:absolute;border-radius:50%;background:#0a3fbf55;pointer-events:none;animation:rip .6s ease-out forwards}
+@keyframes rip{from{transform:scale(0)}to{transform:scale(2.5);opacity:0}}
+[data-press=push] .ut:active{transform:scale(.9)}
+[data-press=glow] .ut:active{box-shadow:0 0 0 4px var(--a),0 0 24px var(--a)}
+[data-press=bounce] .ut:active{transform:translateY(-10px) scale(1.06)}
+
+[data-look=list] .ug{grid-template-columns:1fr!important}
+[data-look=list] .ut{flex-direction:row!important;justify-content:flex-start!important;gap:14px;min-height:0!important;aspect-ratio:auto!important;padding:14px!important}
+[data-look=bold] .ut{background:var(--p)!important;color:#fff!important;border-radius:28px 6px!important;border-bottom:5px solid var(--a)!important}
+[data-look=bold] .ut .fi{fill:#fff!important}
+[data-look=glass] .ut{border-radius:30px!important;box-shadow:0 8px 20px #0003}
+[data-look=outline] .ut{background:none!important;border:2px solid var(--a)!important;border-radius:10px!important}
+[data-look=circles] .ut{border-radius:50%!important;aspect-ratio:1;min-height:0!important;padding:6px!important;font-size:13px!important;justify-content:center!important}
+[data-look=side] .ut{border-radius:6px!important;border-inline-start:8px solid var(--a)!important}
+
+[data-icon=circle] .ut .fi,[data-icon=square] .ut .fi,[data-icon=soft] .ut .fi{width:52px;height:52px;padding:11px}
+[data-icon=circle] .ut .fi{background:var(--a);fill:#14213d!important;border-radius:50%}
+[data-icon=square] .ut .fi{background:var(--p);fill:#fff!important;border-radius:14px}
+[data-icon=soft] .ut .fi{background:#fff;border-radius:18px;box-shadow:0 2px 8px #0002}
+[data-icon=glow] .ut .fi{filter:drop-shadow(0 0 7px var(--a))}
+
+body.lm{height:100dvh;overflow:hidden}
+body.lm main{height:100dvh;overflow:auto;padding:8px 16px}
+body.lm .lampbox svg{height:24dvh}
+body.lm .lhint{font-size:11px;margin:0}
+body.lm .lcard{padding:10px 14px;margin:0}
+body.lm .lcard .xl{width:52px!important;height:52px!important}
+body.lm .lcard h2{font-size:18px}
+body.lm .lcard input,body.lm .lcard .btn{padding:7px;margin-top:6px}
+`;
+document.head.append(ux);
+
+document.addEventListener("pointerdown",e=>{
+ const t=e.target.closest&&e.target.closest(".ut");
+ if(!t||document.body.dataset.press!=="water") return;
+ const r=t.getBoundingClientRect(),s=Math.max(r.width,r.height),d=document.createElement("span");
+ d.className="rip";
+ d.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;
+ t.append(d);setTimeout(()=>d.remove(),600);
+});
