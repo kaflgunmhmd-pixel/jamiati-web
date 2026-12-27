@@ -528,3 +528,54 @@ load=async function(k){
  if(saved){notify("لا يوجد اتصال، تظهر آخر نسخة محفوظة","info");return saved}
  notify("تعذر تحميل البيانات","err");return [];
 };
+/* التحضير بـ QR */
+const QRJS="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js";
+const qrIcon="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z";
+EXTRA.qrshow=[qrIcon,"رمز التحضير",["teacher","admin"]];
+EXTRA.qrscan=[qrIcon,"تسجيل حضوري",["student"]];
+FI.qrshow=FI.qrscan=[qrIcon,"#00695c"];
+EN["رمز التحضير"]="Attendance QR";
+EN["تسجيل حضوري"]="Mark my attendance";
+
+function qrShow(){
+ top_("رمز التحضير");
+ const v=document.getElementById("v");
+ v.innerHTML=`<div class="box" style="text-align:center"><input id="qc" placeholder="المقرر"><button class="btn" id="qg">عرض الرمز</button><div id="qb" style="display:none;background:#fff;padding:14px;margin:12px auto;width:268px"></div><p id="qm"></p></div>`;
+ const qc=document.getElementById("qc"),qb=document.getElementById("qb"),qm=document.getElementById("qm");
+ document.getElementById("qg").onclick=async()=>{
+  const c=qc.value.trim();if(!c) return notify("اكتب اسم المقرر","err");
+  try{
+   await lib(QRJS);
+   const {data,error}=await db.rpc("u_qr_start",{c});
+   if(error) return notify("تعذر إنشاء الرمز","err");
+   qb.innerHTML="";qb.style.display="block";
+   new QRCode(qb,{text:data,width:240,height:240});
+   qm.textContent="الرمز صالح لمدة دقيقتين";
+  }catch{notify("تحقق من الإنترنت","err")}
+ };
+}
+
+function qrScan(){
+ top_("تسجيل حضوري");
+ const v=document.getElementById("v");
+ v.innerHTML=`<div class="box"><p>صوّر الرمز المعروض في القاعة</p><input type="file" id="qf" accept="image/*" capture="environment"><div id="reader" hidden></div></div>`;
+ const qf=document.getElementById("qf");
+ qf.onchange=async()=>{
+  if(!qf.files[0]) return;
+  try{
+   await lib(H5Q);
+   const k=await new Html5Qrcode("reader").scanFile(qf.files[0],false);
+   const {data,error}=await db.rpc("u_qr_attend",{k});
+   if(error) notify("الرمز منتهي أو غير صحيح","err");
+   else notify("تم تسجيل حضورك في "+data,"ok");
+  }catch{notify("لم أقرأ الرمز، أعد التصوير","err")}
+  qf.value="";
+ };
+}
+
+const basePage=page;
+page=async function(k){
+ if(k==="qrshow") return qrShow();
+ if(k==="qrscan") return qrScan();
+ return basePage(k);
+};
