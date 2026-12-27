@@ -431,7 +431,7 @@ fl.href="https://fonts.googleapis.com/css2?"+FONTS.map(f=>"family="+f.replace(/ 
 document.head.append(fl);
 const fs=document.createElement("style");document.head.append(fs);
 const applyFont=f=>{fs.textContent=f?`body,body *{font-family:"${f}",sans-serif!important}`:""};
-const applyZoom=z=>{document.body.style.zoom=z};
+const applyZoom=z=>{document.body.style.zoom=Math.min(1.1,Number(z)||1)};
 applyFont(store.get("font",""));applyZoom(store.get("zoom",1));
 Object.assign(EN,{"حجم الخط":"Font size","شكل الخط":"Font style","الافتراضي":"Default"});
 const baseSettings=settings;
