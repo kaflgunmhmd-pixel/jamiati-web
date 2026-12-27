@@ -33,7 +33,7 @@ jobs:
       - name: Prepare website
         run: |
           mkdir -p www
-          cp index.html app.js config.js style.css logo.png www/
+          cp *.html *.js *.css *.png www/
           if [ -f building.jpg ]; then cp building.jpg www/; fi
 
       - name: Create Android project
