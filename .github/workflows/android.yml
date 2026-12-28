@@ -34,7 +34,6 @@ jobs:
         run: |
           mkdir -p www
           cp *.html *.js *.css *.png www/
-          echo '<div style="position:fixed;top:50px;left:8px;z-index:999999;background:red;color:#fff;padding:6px">v${{ github.run_number }}</div>' >> www/index.html
           if [ -f building.jpg ]; then cp building.jpg www/; fi
 
       - name: Create Android project
