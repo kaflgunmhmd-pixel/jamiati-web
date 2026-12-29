@@ -141,3 +141,12 @@ body .toast, body .toast * {
 [data-move=swing] .ut .fi { animation: swing 2.6s ease-in-out 2; }
 [data-move=flip] .ut .fi { animation: flip 2.6s ease-in-out 2; }
 [data-move=jump] .ut .fi { animation: jump 1.4s ease-in-out 2; }
+/* إصلاح نافذة التأكيد على الهاتف */
+.modal { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+.modal > div {
+  width: 100% !important;
+  max-width: 360px !important;
+  min-width: 0;
+  justify-self: center;
+}
+.modal .row .btn { min-width: 0; }
