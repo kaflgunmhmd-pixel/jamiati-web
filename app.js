@@ -673,3 +673,25 @@ function fixLogin(){
 }
 login = function(){ oldLogin(); fixLogin(); };
 fixLogin();
+/* واجهة خاصة لكل دور */
+const ROLEVIEW = {
+  teacher: ["lectures","tasks","qrshow","attendance","schedule","exams","news"],
+  affairs: ["approve","roster","results","schedule","exams","requests","behaviour","news"],
+  gate:    ["scan","gate","attendance","behaviour","news"],
+  finance: ["finance","news"],
+  library: ["library","news"]
+};
+const roleBaseHome = home;
+home = function(){
+  roleBaseHome();
+  const list = ROLEVIEW[me.role];
+  if(!list) return;
+  const grid = document.getElementById("ug");
+  const tiles = {};
+  grid.querySelectorAll(".ut").forEach(t => { tiles[t.dataset.k] = t; t.remove(); });
+  list.forEach(k => { if(tiles[k]) grid.append(tiles[k]); });
+  const items = list.filter(k => tiles[k]).map(k => [k, EXTRA[k] || MODS[k]]);
+  document.getElementById("mn").onclick = () => drawer(items);
+  const s = document.querySelector(".hero small");
+  if(s) s.textContent = "واجهة " + ROLES[me.role];
+};
