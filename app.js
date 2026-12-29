@@ -705,3 +705,33 @@ html body .toast b,html body .toast .m{color:#fff!important}
 html body .toast::after{background:#fca311!important;left:40px!important;right:40px!important}
 `;
 document.head.append(toastCss);
+/* فتح الصفحة من الأعلى + إصلاح حقل التاريخ */
+new MutationObserver(() => {
+  scrollTo(0, 0);
+  app.querySelectorAll('input[type="date"]').forEach(i => {
+    if(i.dataset.fixed) return;
+    i.dataset.fixed = "1";
+    i.style.direction = "ltr";
+    i.style.textAlign = "right";
+    i.insertAdjacentHTML("beforebegin",
+      `<small style="display:block;margin-top:8px">${esc(i.placeholder)}</small>`);
+  });
+}).observe(app, {childList: true});
+/* شكل الرسالة: أبيض دائري */
+const toastWhite = document.createElement("style");
+toastWhite.textContent = `
+html body .toast{background:#fff!important;color:#14213d!important;border:2px solid #e3e6ee!important;border-radius:40px!important}
+html body .toast i{background:var(--tc)!important;border-radius:50%!important}
+html body .toast svg{stroke:#fff!important}
+html body .toast b{color:var(--tc)!important}
+html body .toast .m{color:#14213d!important}
+html body .toast::after{background:var(--tc)!important;left:40px!important;right:40px!important}
+`;
+document.head.append(toastWhite);
+/* الخط كحلي والتنبيه أحمر */
+const toastRed = document.createElement("style");
+toastRed.textContent = `
+html body .toast.t-info, html body .toast.t-err{--tc:#c62828!important}
+html body .toast .m{color:#14213d!important}
+`;
+document.head.append(toastRed);
