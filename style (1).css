@@ -150,3 +150,22 @@ body .toast, body .toast * {
   justify-self: center;
 }
 .modal .row .btn { min-width: 0; }
+/* رسالة: كحلي دائري */
+body .toast {
+  background: #14213d !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-radius: 40px !important;
+}
+body .toast i {
+  background: #fca311 !important;
+  border-radius: 50% !important;
+}
+body .toast svg { stroke: #14213d !important; }
+body .toast b,
+body .toast .m { color: #fff !important; }
+body .toast::after {
+  background: #fca311 !important;
+  left: 40px !important;
+  right: 40px !important;
+}
