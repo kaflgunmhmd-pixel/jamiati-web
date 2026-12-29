@@ -628,3 +628,48 @@ document.addEventListener("pointerdown",e=>{
  d.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;
  t.append(d);setTimeout(()=>d.remove(),600);
 });
+/* إصلاح تسجيل الدخول من أول ضغطة */
+const oldLogin = login;
+function fixLogin(){
+  const b = document.getElementById("go");
+  if(!db || !b) return;
+  const u = document.getElementById("u"), pw = document.getElementById("pw");
+  // منع تحرك الزر عند إغلاق لوحة المفاتيح
+  b.onmousedown = e => e.preventDefault();
+  // إعادة المحاولة مرة واحدة عند ضعف الشبكة
+  const net = async f => {
+    let r = await f();
+    if(r.error && (!r.status || r.error.name === "AuthRetryableFetchError")) r = await f();
+    return r;
+  };
+  const enter = async () => {
+    const name = u.value.trim().toLowerCase(), pass = pw.value;
+    if(!name || !pass) return fail("اكتب الرقم وكلمة المرور");
+    let email = name;
+    if(!email.includes("@")){
+      const r = await net(() => db.rpc("u_login_email", {uname: name, pw: pass}));
+      if(r.error) return fail("تعذر الاتصال، حاول مرة أخرى");
+      email = r.data;
+    }
+    if(!email) return fail("كلمة المرور أو الرقم غير صحيح. بعد عدة محاولات انتظر 15 دقيقة");
+    const {data, error} = await net(() => db.auth.signInWithPassword({email, password: pass}));
+    if(error) return fail("كلمة المرور أو الرقم غير صحيح، أو لا يوجد اتصال");
+    const p = await net(() => db.from("u_profiles").select("username,role,full_name").eq("id", data.user.id).single());
+    if(p.error) return fail("تعذر قراءة الحساب، حاول مرة أخرى أو راجع مدير النظام");
+    if(p.data.role === "pending") return fail("طلبك في انتظار اعتماد الشؤون العلمية");
+    me = {...p.data, id: data.user.id};
+    document.activeElement.blur();
+    home();
+    notify("تم تسجيل الدخول", "ok");
+  };
+  b.onclick = async () => {
+    if(b.disabled) return;
+    b.disabled = true;
+    b.textContent = "جاري الدخول...";
+    try { await enter(); }
+    catch { fail("تعذر الاتصال، حاول مرة أخرى"); }
+    finally { b.disabled = false; b.textContent = "دخول"; }
+  };
+}
+login = function(){ oldLogin(); fixLogin(); };
+fixLogin();
