@@ -735,3 +735,10 @@ html body .toast.t-info, html body .toast.t-err{--tc:#c62828!important}
 html body .toast .m{color:#14213d!important}
 `;
 document.head.append(toastRed);
+/* خلفية بيضاء وخط أسود */
+const toastFinal = document.createElement("style");
+toastFinal.textContent = `
+html body div.toast.toast{background:#fff!important;color:#000!important;border:2px solid #ddd!important}
+html body div.toast.toast .m{color:#000!important}
+`;
+document.head.append(toastFinal);
