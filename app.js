@@ -695,3 +695,13 @@ home = function(){
   const s = document.querySelector(".hero small");
   if(s) s.textContent = "واجهة " + ROLES[me.role];
 };
+/* شكل الرسالة: كحلي دائري */
+const toastCss = document.createElement("style");
+toastCss.textContent = `
+html body .toast{background:#14213d!important;color:#fff!important;border:0!important;border-radius:40px!important}
+html body .toast i{background:#fca311!important;border-radius:50%!important}
+html body .toast svg{stroke:#14213d!important}
+html body .toast b,html body .toast .m{color:#fff!important}
+html body .toast::after{background:#fca311!important;left:40px!important;right:40px!important}
+`;
+document.head.append(toastCss);
