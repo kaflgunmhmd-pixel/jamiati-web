@@ -695,16 +695,6 @@ home = function(){
   const s = document.querySelector(".hero small");
   if(s) s.textContent = "واجهة " + ROLES[me.role];
 };
-/* شكل الرسالة: كحلي دائري */
-const toastCss = document.createElement("style");
-toastCss.textContent = `
-html body .toast{background:#14213d!important;color:#fff!important;border:0!important;border-radius:40px!important}
-html body .toast i{background:#fca311!important;border-radius:50%!important}
-html body .toast svg{stroke:#14213d!important}
-html body .toast b,html body .toast .m{color:#fff!important}
-html body .toast::after{background:#fca311!important;left:40px!important;right:40px!important}
-`;
-document.head.append(toastCss);
 /* فتح الصفحة من الأعلى + إصلاح حقل التاريخ */
 new MutationObserver(() => {
   scrollTo(0, 0);
@@ -757,6 +747,42 @@ fl.href = fontUrl(store.get("font",""));
 document.addEventListener("change", e => {
   if(FONTS.includes(e.target.value)) fl.href = fontUrl(e.target.value);
 });
+/* فتح تفاصيل بطاقات لوحة المدير */
+const countDash = dash;
+dash = async function(){
+  await countDash();
+  const box = document.getElementById("v");
+  if(!db || !box) return;
+  const keys = ["students","staff","pending","gate_today","requests"];
+  box.querySelectorAll(".box").forEach((b, i) => {
+    b.insertAdjacentHTML("beforeend", "<small>اضغط لعرض التفاصيل</small>");
+    b.onclick = () => dashList(keys[i], b.firstChild.textContent);
+  });
+};
+async function dashList(key, title){
+  top_(title);
+  document.getElementById("back").onclick = dash;
+  const box = document.getElementById("v");
+  box.innerHTML = "<p>جاري التحميل...</p>";
+  let q;
+  if(key === "gate_today" || key === "requests"){
+    q = db.from("u_records").select("*").eq("module", key === "requests" ? "requests" : "gate").order("id", {ascending:false});
+    if(key === "gate_today") q = q.gte("data->>at", new Date(new Date().setHours(0,0,0,0)).toISOString());
+  } else {
+    q = db.from("u_profiles").select("username,full_name,role");
+    if(key === "staff") q = q.not("role", "in", "(student,pending)");
+    else q = q.eq("role", key === "students" ? "student" : "pending");
+  }
+  const {data, error} = await q;
+  if(error){ box.innerHTML = "<p>تعذر تحميل التفاصيل</p>"; return; }
+  box.innerHTML = data.map(x => {
+    const d = x.data || {};
+    const name = x.full_name || d.name || d.details || d.reply || x.title || "";
+    const info = x.role ? (x.username || "") + " · " + (ROLES[x.role] || "في الانتظار")
+      : (x.target || "") + (d.at ? " · " + new Date(d.at).toLocaleTimeString("ar") : "");
+    return `<div class="box"><b>${esc(name)}</b><p>${esc(info)}</p></div>`;
+  }).join("") || "<p>لا توجد بيانات.</p>";
+}
 /* فتح تفاصيل بطاقات لوحة المدير */
 const countDash = dash;
 dash = async function(){
