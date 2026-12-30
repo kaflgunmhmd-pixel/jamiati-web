@@ -742,3 +742,12 @@ html body div.toast.toast{background:#fff!important;color:#000!important;border:
 html body div.toast.toast .m{color:#000!important}
 `;
 document.head.append(toastFinal);
+/* فصل أيقونات الطالب عن البواب */
+ROLEVIEW.student = ["card","qrscan","schedule","exams","lectures","tasks","results","attendance","behaviour","finance","library","requests","news"];
+ROLEVIEW.gate = ["scan","gate","news"];
+const splitHome = home;
+home = function(){
+  splitHome();
+  const td = document.getElementById("td");
+  if(td && ["gate","finance","library"].includes(me.role)) td.style.display = "none";
+};
