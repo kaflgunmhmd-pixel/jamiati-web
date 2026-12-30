@@ -757,3 +757,39 @@ fl.href = fontUrl(store.get("font",""));
 document.addEventListener("change", e => {
   if(FONTS.includes(e.target.value)) fl.href = fontUrl(e.target.value);
 });
+/* فتح تفاصيل بطاقات لوحة المدير */
+const countDash = dash;
+dash = async function(){
+  await countDash();
+  const box = document.getElementById("v");
+  if(!db || !box) return;
+  const keys = ["students","staff","pending","gate_today","requests"];
+  box.querySelectorAll(".box").forEach((b, i) => {
+    b.insertAdjacentHTML("beforeend", "<small>اضغط لعرض التفاصيل</small>");
+    b.onclick = () => dashList(keys[i], b.firstChild.textContent);
+  });
+};
+async function dashList(key, title){
+  top_(title);
+  document.getElementById("back").onclick = dash;
+  const box = document.getElementById("v");
+  box.innerHTML = "<p>جاري التحميل...</p>";
+  let q;
+  if(key === "gate_today" || key === "requests"){
+    q = db.from("u_records").select("*").eq("module", key === "requests" ? "requests" : "gate").order("id", {ascending:false});
+    if(key === "gate_today") q = q.gte("data->>at", new Date(new Date().setHours(0,0,0,0)).toISOString());
+  } else {
+    q = db.from("u_profiles").select("username,full_name,role");
+    if(key === "staff") q = q.not("role", "in", "(student,pending)");
+    else q = q.eq("role", key === "students" ? "student" : "pending");
+  }
+  const {data, error} = await q;
+  if(error){ box.innerHTML = "<p>تعذر تحميل التفاصيل</p>"; return; }
+  box.innerHTML = data.map(x => {
+    const d = x.data || {};
+    const name = x.full_name || d.name || d.details || d.reply || x.title || "";
+    const info = x.role ? (x.username || "") + " · " + (ROLES[x.role] || "في الانتظار")
+      : (x.target || "") + (d.at ? " · " + new Date(d.at).toLocaleTimeString("ar") : "");
+    return `<div class="box"><b>${esc(name)}</b><p>${esc(info)}</p></div>`;
+  }).join("") || "<p>لا توجد بيانات.</p>";
+}
