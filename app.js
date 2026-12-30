@@ -751,3 +751,9 @@ home = function(){
   const td = document.getElementById("td");
   if(td && ["gate","finance","library"].includes(me.role)) td.style.display = "none";
 };
+/* تحميل الخط المختار فقط */
+const fontUrl = f => "https://fonts.googleapis.com/css2?" + [...new Set(["Tajawal", f || "Tajawal"])].map(x => "family=" + x.replace(/ /g,"+")).join("&") + "&display=swap";
+fl.href = fontUrl(store.get("font",""));
+document.addEventListener("change", e => {
+  if(FONTS.includes(e.target.value)) fl.href = fontUrl(e.target.value);
+});
