@@ -194,6 +194,132 @@ const FORMS={
  news:{f:[["topic","عنوان الإعلان"],["details","نص الإعلان"]]},
  library:{f:[["topic","عنوان الكتاب أو المرجع"],["link","رابط التحميل (https://...)"],["details","وصف مختصر"]]},
  requests:{to:1,f:[["reply","الرد على الطلب"]]},
+ requests_s:{f:[["kind","نوع الطلب","select",{cert:"طلب شهادة",defer:"تأجيل دراسة",appeal:"تظلروق",plain:"بسيطة"}],mode:["وضع الألوان",{light:"فاتح",dark:"داكن",aurora:"متدرّج"}],move:["الحركة",{float:"طفو",pulse:"نبض",swing:"تأرجح",flip:"دوران",jump:"قفز",none:"بدون"}]};
+for(const k in STYLES){const o=STYLES[k][1],sv=store.get(k,"");document.body.dataset[k]=o[sv]?sv:Object.keys(o)[0]}
+if(document.body.dataset.mode==="light")document.body.classList.remove("dk");
+
+
+function login(){
+ document.body.classList.remove("uh");
+ who.textContent=db?"جامعة النيل الأبيض":"⚠ الوضع التجريبي: القاعدة غير مربوطة";
+ document.body.classList.add("lm","lit","dk");
+ app.innerHTML=`${LOGINART[document.body.dataset.login]||LAMP}<div class="box lcard"><h2>تسجيل الدخول</h2>${db?
+ `<input id="u" placeholder="الرقم الجامعي"><input id="pw" type="password" placeholder="كلمة المرور">`:
+ `<p>وضع تجريبي: اختر دورك</p><select id="r">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select>`}
+ <button class="btn" id="go">دخول</button><button class="btn" id="fg">نسيت كلمة المرور؟</button><button class="btn" id="reg">طالب جديد؟ أنشئ حسابك</button></div>`;
+ lampInit();
+ reg.onclick=register;
+ fg.onclick=forgot;
+ go.onclick=async()=>{
+  if(!db){const role=r.value;me={role,username:role==="student"?"6784":role};notify("تم تسجيل الدخول","ok");return home()}
+  let email=u.value.trim().toLowerCase();
+  if(!email.includes("@")) email=(await db.rpc("u_login_email",{uname:email,pw:pw.value})).data;
+  if(!email) return fail("كلمة المرور أو الرقم غير صحيح. بعد عدة محاولات انتظر 15 دقيقة");
+  const {data,error}=await db.auth.signInWithPassword({email,password:pw.value});
+  if(error) return fail("كلمة المرور أو الرقم غير صحيح، أو لا يوجد اتصال");
+  const p=await db.from("u_profiles").select("username,role,full_name").eq("id",data.user.id).single();
+  if(p.error) return alert("الحساب ليس له صلاحية بعد، راجع مدير النظام");
+  if(p.data.role==="pending") return alert("طلبك في انتظار اعتماد الشؤون العلمية");
+  me={...p.data,id:data.user.id};home();notify("تم تسجيل الدخول","ok");
+ };
+}
+
+const DAYSN=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],PAST=["#E6E9FB","#E3F0FD","#E1F5EA","#FFEBDD","#DDF5EA","#E9E5FB"];
+const route=k=>k==="__set"?settings():k==="__out"?logout():({card,scan,approve,users,dash,roster}[k]||(()=>page(k)))();
+const logout=async()=>{if(db)await db.auth.signOut();me=null;login()};
+async function myAvatar(){
+ if(me.avatar!==undefined) return me.avatar;
+ let av=null;
+ if(db){try{const r=await db.from("u_profiles").select("avatar").eq("id",me.id).single();av=r.data&&r.data.avatar||null}catch{}}
+ else av=store.get("avatar_"+me.username,null);
+ return me.avatar=av;
+}
+const initial=()=>esc(((me.full_name||me.username||"؟")+"")[0]);
+function home(){
+ leaveLogin();document.body.classList.add("uh");
+ const boss=["admin","director"].includes(me.role);
+ const mine=Object.entries(MODS).filter(([k,m])=>boss||m[3]||me.role==="student"||m[2].includes(me.role));
+ const items=[...Object.entries(EXTRA).filter(([k,m])=>m[2].includes(me.role)),...mine];
+ const fn=(me.full_name||me.username||"").split(" ")[0];
+ who.textContent=ROLES[me.role]+" | "+me.username;
+ app.innerHTML=`<section class="hero"><div class="tb"><button class="ib" id="mn" aria-label="القائمة">${svg("M4 7h16M4 12h16M4 17h16")}</button></div><img class="lg" src="logo.png" alt=""><h2>جامعة النيل الأبيض</h2><p class="en">White Nile University</p><small>معاً .. نحو مستقبل أفضل</small></section>
+<section class="pc"><div class="av" id="av">${initial()}</div><div><b>مرحباً بك يا ${esc(fn)}</b><p>${ROLES[me.role]} · ${esc(me.username)}</p></div></section>
+<div class="td" id="td">جدول اليوم: ...</div>
+<div class="ug" id="ug">${items.map(([k,m],i)=>`<button class="ut" style="background:${PAST[i%6]}" data-k="${k}">${svg(m[0])}<span>${m[1]}</span></button>`).join("")}</div>
+<section class="nw" id="nw"><b>آخر الأخبار</b><p>...</p></section>
+<nav class="bn"><button class="on" data-n="h">${svg("M3 11l9-8 9 8v10h-6v-6H9v6H3z")}الرئيسية</button><button data-n="s">${svg("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z")}الخدمات</button><button data-n="n">${svg(MODS.news[0])}الإعلانات</button><button data-n="a">${svg("M12 12a4 4 0 100-8 4 4 0 000 8M4 21c0-5 16-5 16 0")}حسابي</button></nav>`;
+ app.querySelectorAll(".ut").forEach(t=>t.onclick=()=>route(t.dataset.k));
+ mn.onclick=()=>drawer(items);
+ app.querySelectorAll(".bn button").forEach(b=>b.onclick=()=>{const n=b.dataset.n;n==="h"?scrollTo(0,0):n==="s"?ug.scrollIntoView({behavior:"smooth"}):n==="n"?page("news"):profile()});
+ myAvatar().then(av=>{const e=document.getElementById("av");if(e&&av)e.innerHTML=`<img src="${esc(av)}" alt="">`});
+ Promise.all([load("schedule"),load("news")]).then(([s,n])=>{
+  if(!document.getElementById("td")) return;
+  const day=DAYSN[new Date().getDay()],t=s.filter(x=>(x.data||{}).day===day);
+  td.textContent="جدول اليوم: "+day+(t.length?" · "+t.length+" محاضرة · "+(t[0].data.course||"")+" "+(t[0].data.time||""):" · لا توجد محاضرات");
+  if(n[0]){const d=n[0].data||{};nw.innerHTML=`<b>آخر الأخبار</b><p>${esc(d.topic||n[0].title)}</p><small>${new Date(n[0].created_at||n[0].id).toLocaleDateString("ar")}</small>`}
+  else nw.innerHTML="<b>آخر الأخبار</b><p>لا توجد أخبار بعد</p>";
+ });
+}
+function drawer(items){
+ const d=document.createElement("div");d.className="dw";
+ d.innerHTML=`<aside><img class="lg" src="logo.png" alt=""><b>جامعة النيل الأبيض</b><small>White Nile University</small>${items.map(([k,m])=>`<button data-k="${k}">${svg(m[0])}${m[1]}</button>`).join("")}<button data-k="__set">${svg("M12 15a3 3 0 100-6 3 3 0 000 6M19 12l2-1-2-4-2 1-2-1V5h-4v2l-2 1-2-1-2 4 2 1v2l-2 1 2 4 2-1 2 1v2h4v-2l2-1 2 1 2-4-2-1z")}الضبط</button><button data-k="__out">${svg("M9 4H4v16h5M16 8l4 4-4 4M20 12H9")}تسجيل الخروج</button></aside>`;
+ d.onclick=e=>{if(e.target===d){d.remove();return}const b=e.target.closest("button");if(!b)return;d.remove();route(b.dataset.k)};
+ document.body.append(d);
+}
+async function profile(){
+ top_("حسابي");
+ const av=await myAvatar();
+ v.innerHTML=`<div class="box" style="text-align:center"><div class="av big">${av?`<img src="${esc(av)}" alt="">`:initial()}</div><b>${esc(me.full_name||me.username)}</b><p>${ROLES[me.role]} · ${esc(me.username)}</p><label class="btn" style="display:block;text-align:center">تغيير الصورة<input type="file" id="pf" accept="image/*" hidden></label></div><button class="btn" id="ps">الضبط</button><button class="btn" id="po">تسجيل الخروج</button>`;
+ ps.onclick=settings;po.onclick=logout;
+ pf.onchange=async()=>{
+  const f=pf.files[0];if(!f)return;
+  try{
+   const img=await createImageBitmap(f),s=Math.min(img.width,img.height),c=document.createElement("canvas");c.width=c.height=160;
+   c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);
+   const url=c.toDataURL("image/jpeg",.7);
+   if(db){const {error}=await db.rpc("u_set_avatar",{a:url});if(error)return alert("تعذر حفظ الصورة")}
+   else store.set("avatar_"+me.username,url);
+   me.avatar=url;profile();alert("تم حفظ الصورة");
+  }catch{alert("تعذر قراءة الصورة")}
+ };
+}
+
+async function load(k){
+ if(db){const {data,error}=await db.from("u_records").select("*").eq("module",k).order("id",{ascending:false});if(error){alert("تعذر تحميل البيانات");return[]}return data}
+ const m=MODS[k], all=["admin","director",...m[2].filter(x=>x!=="student")].includes(me.role);
+ return store.get("records",[]).filter(x=>x.module===k&&(all||x.target===me.username||(m[3]&&x.target==="all")));
+}
+
+async function page(k){
+ document.body.classList.remove("uh");
+ const [icon,name,writers]=MODS[k], rows=await load(k);
+ if(FORMS[k]) return formPage(k,rows);
+ const can=me.role==="admin"||writers.includes(me.role), st=me.role==="student";
+ app.innerHTML=`<button class="btn" id="back">رجوع</button><h2>${name}</h2>
+ ${can?`<div class="box"><input id="t" placeholder="العنوان"><textarea id="b" placeholder="التفاصيل أو رابط المحاضرة"></textarea>
+ ${st?"":`<input id="to" placeholder="رقم الطالب (أو all للجميع)">`}<button class="btn" id="add">إضافة</button></div>`:""}
+ ${rows.map(x=>`<div class="box"><b>${esc(x.title)}</b><p>${/^https:\/\/\S+$/.test(x.body)?`<a href="${esc(x.body)}" target="_blank" rel="noopener">افتح الرابط</a>`:esc(x.body)}</p><small>إلى: ${esc(x.target)}</small></div>`).join("")||"<p>لا توجد بيانات بعد.</p>"}`;
+ back.onclick=home;
+ if(can) add.onclick=async()=>{
+  const row={module:k,title:t.value.trim(),body:b.value.trim(),target:st?me.username:to.value.trim()};
+  if(!row.title||!row.target) return alert("اكتب العنوان ورقم الطالب أو all");
+  if(db){const {error}=await db.from("u_records").insert(row);if(error)return alert("لم يتم الحفظ: تحقق من الصلاحية والاتصال")}
+  else store.set("records",[{id:Date.now(),...row},...store.get("records",[])]);
+  page(k);
+ };
+}
+const DAYS=["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"];
+const FORMS={
+ schedule:{f:[["day","اليوم","select",Object.fromEntries(DAYS.map(d=>[d,d]))],["time","الوقت (مثال 8:00 - 10:00)"],["course","المقرر"],["room","القاعة"]]},
+ results:{to:1,f:[["course","المقرر"],["grade","الدرجة من 100","number"],["credits","الساعات المعتمدة","number"]]},
+ lectures:{f:[["course","المقرر"],["topic","عنوان المحاضرة"],["date","التاريخ","date"],["link","رابط المحاضرة (https://...)"]]},
+ tasks:{f:[["course","المقرر"],["topic","عنوان الواجب"],["due","آخر موعد للتسليم","date"],["details","التفاصيل (اختياري)"]]},
+ attendance:{to:1,f:[["course","المقرر"],["date","التاريخ","date"],["status","الحالة","select",{p:"حاضر",a:"غائب",e:"معذور"}]]},
+ gate:{to:1,f:[["kind","النوع","select",{in:"دخول",out:"خروج"}]]},
+ behaviour:{to:1,f:[["kind","النوع","select",{warn:"إنذار",viol:"مخالفة",good:"سلوك حسن"}],["details","التفاصيل"]]},
+ news:{f:[["topic","عنوان الإعلان"],["details","نص الإعلان"]]},
+ library:{f:[["topic","عنوان الكتاب أو المرجع"],["link","رابط التحميل (https://...)"],["details","وصف مختصر"]]},
+ requests:{to:1,f:[["reply","الرد على الطلب"]]},
  requests_s:{f:[["kind","نوع الطلب","select",{cert:"طلب شهادة",defer:"تأجيل دراسة",appeal:"تظلم",other:"أخرى"}],["details","تفاصيل الطلب"]]},
  finance:{to:1,f:[["kind","النوع","select",{fee:"رسوم مستحقة",pay:"دفعة مسددة"}],["amount","المبلغ","number"],["note","ملاحظة"]]}
 };
