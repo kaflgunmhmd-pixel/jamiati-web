@@ -65,3 +65,8 @@ home = function(){
   card.before(box);
   galFill(box);
 };
+const pcBlue = document.createElement("style");
+pcBlue.textContent = `
+html body .pc{margin-top:12px!important;background:linear-gradient(90deg,#0a3fbf,#22a6d5)!important}
+`;
+document.head.append(pcBlue);
