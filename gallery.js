@@ -70,3 +70,12 @@ pcBlue.textContent = `
 html body .pc{margin-top:12px!important;background:linear-gradient(90deg,#0a3fbf,#22a6d5)!important}
 `;
 document.head.append(pcBlue);
+const coverCss = document.createElement("style");
+coverCss.textContent = `
+html body .gal{margin-top:0!important}
+html body .gal .strip{gap:0;padding-bottom:0;border-radius:0 0 28px 28px}
+html body .gal figure{flex:0 0 100%;border-radius:0}
+html body .gal figure img{height:300px}
+html body .gal figcaption{font-size:22px;padding:60px 18px 16px}
+`;
+document.head.append(coverCss);
