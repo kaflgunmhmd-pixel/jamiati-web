@@ -173,5 +173,4 @@ body .toast::after {
 html, body {
   min-height: 100vh;
   margin: 0;
-  background: #f4f7fd !important;
-}
+  background: #f4f7fd;
