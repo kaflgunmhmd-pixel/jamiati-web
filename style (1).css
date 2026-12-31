@@ -169,8 +169,3 @@ body .toast::after {
   left: 40px !important;
   right: 40px !important;
 }
-/* إصلاح نصف الشاشة الأسود */
-html, body {
-  min-height: 100vh;
-  margin: 0;
-  background: #f4f7fd;
