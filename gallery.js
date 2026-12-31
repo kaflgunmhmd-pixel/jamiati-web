@@ -79,3 +79,20 @@ html body .gal figure img{height:300px}
 html body .gal figcaption{font-size:22px;padding:60px 18px 16px}
 `;
 document.head.append(coverCss);
+const skyCss = document.createElement("style");
+skyCss.textContent = `
+html body #app .pc{margin-top:12px!important;background:linear-gradient(90deg,#0284c7,#2dd4bf)!important;border:0!important;border-radius:28px!important}
+html body #app .pc b{color:#fff!important}
+html body #app .pc p{color:#e6fffb!important;white-space:pre-line;line-height:1.8}
+html body #app .pc .av{border:3px solid #fff!important}
+`;
+document.head.append(skyCss);
+
+const skyHome = home;
+home = function(){
+  skyHome();
+  const b = document.querySelector(".pc b"), p = document.querySelector(".pc p");
+  if(!b || !p) return;
+  b.textContent = me.full_name || me.username;
+  p.textContent = ROLES[me.role] + "\nالرقم الجامعي: " + me.username;
+};
